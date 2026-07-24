@@ -5,6 +5,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>뉴질랜드 남섬 로드트립 · 1.25 – 2.5</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root{
     --ink:#14261f; --paper:#f3efe4;
@@ -16,7 +18,7 @@
   html,body{height:100%}
   body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Helvetica Neue",sans-serif;
     background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
-  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative;z-index:0}
 
   .topbar{padding:13px 18px 11px;border-bottom:1px solid var(--line);background:var(--paper);flex-shrink:0}
   .eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--tussock);font-weight:700}
@@ -35,27 +37,24 @@
   .chip.on .cd{color:#c8b99a}
   .chip.leg.on{background:var(--tussock);border-color:var(--tussock)}
 
-  .mapzone{position:relative;flex:1;min-height:0;background:var(--sea);touch-action:none}
-  .mapzone svg{display:block;width:100%;height:100%;cursor:grab}
-  .mapzone svg:active{cursor:grabbing}
+  .mapzone{position:relative;flex:1;min-height:0;background:var(--sea)}
+  .mapzone #map{position:absolute;inset:0;width:100%;height:100%}
   .mm-badge{position:absolute;left:14px;top:12px;background:rgba(20,38,31,.85);color:#fff;
-    font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;font-family:Georgia,serif;pointer-events:none;z-index:2}
+    font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;font-family:Georgia,serif;pointer-events:none;z-index:1500}
   .mm-badge.leg{background:rgba(200,135,63,.9)}
-  .mm-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
+  .mm-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:1500}
   .mm-zoom button{width:34px;height:34px;border:1px solid var(--line);background:rgba(255,253,247,.95);
     border-radius:9px;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1;
     display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
   .mm-zoom button:active{background:#ece7d8}
   .mm-hint{position:absolute;left:14px;top:48px;font-size:10px;color:#5f7375;
-    background:rgba(255,255,255,.72);padding:3px 9px;border-radius:14px;pointer-events:none;z-index:2}
-  .mm-lab{font-family:-apple-system,"Malgun Gothic",sans-serif;font-weight:700;fill:#3a3320;
-    paint-order:stroke;stroke:#fffdf7;stroke-width:2.4px;stroke-linejoin:round}
+    background:rgba(255,255,255,.72);padding:3px 9px;border-radius:14px;pointer-events:none;z-index:1500}
   .pin-grp{transition:opacity .28s}
 
   /* ---- iOS 스타일 detent 바텀시트 ---- */
   .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);
     border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(20,20,15,.16);
-    display:flex;flex-direction:column;z-index:5;
+    display:flex;flex-direction:column;z-index:2000;
     transition:transform .32s cubic-bezier(.32,.72,0,1);will-change:transform}
   .sheet.dragging{transition:none}
   .sheet-handle{flex-shrink:0;display:flex;justify-content:center;align-items:center;
@@ -65,7 +64,7 @@
 
   .viewport{flex:1;overflow:hidden;position:relative;min-height:0}
   .track{display:flex;height:100%;transition:transform .3s cubic-bezier(.4,.1,.25,1);will-change:transform}
-  .card{min-width:100%;height:100%;overflow-y:auto;padding:0 0 24px;-webkit-overflow-scrolling:touch}
+  .card{min-width:100%;height:100%;overflow-y:auto;padding:0 0 76px;-webkit-overflow-scrolling:touch}
 
   .card-head{padding:15px 18px 4px}
   .card-date{font-size:11px;letter-spacing:.05em;color:var(--tussock);font-weight:700}
@@ -98,8 +97,10 @@
   .stop-time{font-size:11px;font-weight:700;color:var(--tussock);margin-right:5px}
   .stop-desc{font-size:12.5px;color:#6b6353;line-height:1.6;margin-top:5px}
 
-  .navbtns{display:flex;gap:10px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);flex-shrink:0}
-  .navbtns button{flex:1;padding:11px;border:1px solid var(--line);background:#fff;border-radius:10px;
+  .navbtns{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
+    display:flex;gap:8px;padding:8px;background:var(--paper);border:1px solid var(--line);
+    border-radius:16px;box-shadow:0 4px 18px rgba(20,20,15,.18);z-index:2100}
+  .navbtns button{flex:1;padding:10px;border:1px solid var(--line);background:#fff;border-radius:10px;
     font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
   .navbtns button:disabled{opacity:.35}
   .navbtns .prog{flex:0 0 auto;display:flex;align-items:center;font-size:12px;color:#8a8272;font-weight:700;padding:0 4px}
@@ -132,7 +133,7 @@
     <div class="mm-badge" id="mmBadge"></div>
     <div class="mm-zoom"><button id="zin">+</button><button id="zout">−</button><button id="zfit">⤢</button></div>
     <div class="mm-hint">드래그 이동 · 휠/버튼으로 확대</div>
-    <svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMin meet"></svg>
+    <div id="map"></div>
   </div>
 
   <div class="sheet" id="sheet">
@@ -140,11 +141,12 @@
     <div class="viewport" id="viewport">
       <div class="track" id="track"></div>
     </div>
-    <div class="navbtns">
-      <button id="prev">← 이전</button>
-      <div class="prog"><span id="prog">1 / 12</span></div>
-      <button id="next">다음 →</button>
-    </div>
+  </div>
+
+  <div class="navbtns">
+    <button id="prev">← 이전</button>
+    <div class="prog"><span id="prog">1 / 12</span></div>
+    <button id="next">다음 →</button>
   </div>
 </div>
 
@@ -157,8 +159,6 @@ const g=(name,ko)=>{
 };
 // 정확 좌표로 열어야 하는 지점(주소 등)
 const gLatLng=(lat,lng,name)=>`https://www.google.com/maps/search/?api=1&query=${lat},${lng}(${encodeURIComponent(name)})`;
-
-const COAST=[[172.68,-40.52],[173.02,-40.82],[173.35,-41.05],[173.28,-41.27],[173.75,-41.30],[174.05,-41.52],[173.90,-41.75],[174.28,-41.74],[174.05,-42.05],[173.85,-42.30],[173.70,-42.42],[173.35,-42.75],[173.10,-43.05],[172.75,-43.30],[173.10,-43.55],[172.95,-43.72],[173.10,-43.90],[172.75,-44.05],[171.55,-44.10],[171.25,-44.40],[171.15,-44.75],[171.10,-45.10],[170.80,-45.55],[170.65,-45.90],[170.20,-46.15],[169.80,-46.55],[169.10,-46.62],[168.55,-46.55],[168.35,-46.62],[168.00,-46.42],[167.55,-46.20],[167.10,-46.28],[166.72,-46.20],[166.50,-45.85],[166.75,-45.55],[166.95,-45.20],[167.20,-44.95],[167.00,-44.62],[168.10,-44.20],[168.60,-43.98],[169.05,-43.87],[169.60,-43.55],[170.20,-43.15],[170.65,-42.90],[170.96,-42.72],[171.20,-42.45],[171.45,-42.10],[171.60,-41.75],[171.90,-41.45],[172.10,-41.25],[172.35,-40.85],[172.55,-40.60],[172.68,-40.52]];
 
 // 일정: 1/25·2/5만 이동(leg), 1/26 = Day1
 const DAYS=[
@@ -237,145 +237,112 @@ const DAYS=[
    {t:'move',name:'크라이스트처치로 이동 · 렌터카 반납',ko:'',time:'',lat:-43.48763,lng:172.5374026,desc:'카이코우라 → 크라이스트처치 이동 후 렌터카 반납.'},
    {t:'move',name:'오클랜드로 이동',ko:'CHC ✈ AKL',time:'',lat:-37.0082,lng:174.7850,nomap:true,desc:'국내선으로 오클랜드 이동. Pullman Auckland 1박.'},
  ]},
- {n:'✈',date:'2/5',title:'오클랜드 → 인천',en:'Fly home',stay:'',leg:true,mapAnchor:[174.0,-40.0],
+ {n:'✈',date:'2/5',title:'오클랜드 → 인천',en:'Fly home',stay:'',leg:true,mapAnchor:[174.0,-40.0],flightLeg:true,
   stops:[
    {t:'move',name:'오클랜드 → 인천',ko:'AKL ✈ ICN',time:'11:55',lat:-37.0082,lng:174.7850,nomap:true,desc:'오전 11:55 인천행. 전날 오클랜드 도착으로 여유 확보.'},
  ]},
 ];
 
-/* 투영 */
-const lngA=COAST.map(p=>p[0]),latA=COAST.map(p=>p[1]);
-const lngMin=Math.min(...lngA),lngMax=Math.max(...lngA),latMin=Math.min(...latA),latMax=Math.max(...latA);
-const cosLat=Math.cos((latMin+latMax)/2*Math.PI/180);
-const MW=100, MH=MW*((latMax-latMin)/((lngMax-lngMin)*cosLat));
-function P(lng,lat){return [(lng-lngMin)*cosLat/((lngMax-lngMin)*cosLat)*MW, (latMax-lat)/(latMax-latMin)*MH];}
-const inMap=(y)=>y>=-2&&y<=MH+2;
-const coastPath=COAST.map((p,i)=>{const[x,y]=P(p[0],p[1]);return(i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)}).join(' ')+' Z';
+/* ===== Leaflet 실지도 ===== */
+const map=L.map('map',{zoomControl:false,attributionControl:true}).setView([-44.0,170.2],6);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{
+  subdomains:'abcd',maxZoom:18,
+  attribution:'&copy; OpenStreetMap contributors &copy; CARTO'
+}).addTo(map);
 
-// 이동경로: 각 날짜의 mapAnchor(남섬 내) 순서로 연결. 비행 구간(flightLeg)은 별도 스타일로 표현
-const routePairs=DAYS.map(d=>({d,a:d.mapAnchor})).filter(o=>o.a&&inMap(P(o.a[0],o.a[1])[1]));
-const routeSegs=[];
+// 곡선 아크 생성 (비행 구간을 실제 도로처럼 보이는 직선과 구분하기 위함)
+function arcPoints(p0,p1,bend,steps){
+  steps=steps||28;
+  const mx=(p0[0]+p1[0])/2, my=(p0[1]+p1[1])/2;
+  const dx=p1[0]-p0[0], dy=p1[1]-p0[1];
+  const dist=Math.hypot(dx,dy)||1e-6;
+  const px=-dy/dist, py=dx/dist; // 진행방향의 수직 벡터
+  const cx=mx+px*dist*bend, cy=my+py*dist*bend; // 2차 베지어 제어점
+  const pts=[];
+  for(let i=0;i<=steps;i++){
+    const t=i/steps;
+    const lat=(1-t)*(1-t)*p0[0]+2*(1-t)*t*cx+t*t*p1[0];
+    const lng=(1-t)*(1-t)*p0[1]+2*(1-t)*t*cy+t*t*p1[1];
+    pts.push([lat,lng]);
+  }
+  return pts;
+}
+
+// 이동경로: 날짜(숙박 거점) 단위로만 연결 — 하루 안의 모든 지점을 다 잇지 않아 선이 지저분해지지 않게 함
+// 비행 구간(flightLeg로 표시된 날)은 곡선 아크로 구분
+const routePairs=DAYS.map(d=>({d,a:d.mapAnchor})).filter(o=>o.a);
+const routeLatLngs=routePairs.map(o=>[o.a[1],o.a[0]]);
 for(let i=1;i<routePairs.length;i++){
-  const p0=P(routePairs[i-1].a[0],routePairs[i-1].a[1]);
-  const p1=P(routePairs[i].a[0],routePairs[i].a[1]);
+  const p0=[routePairs[i-1].a[1],routePairs[i-1].a[0]];
+  const p1=[routePairs[i].a[1],routePairs[i].a[0]];
   const isFlight=!!(routePairs[i-1].d.flightLeg||routePairs[i].d.flightLeg);
-  routeSegs.push({p0,p1,mode:isFlight?'flight':'drive'});
+  if(isFlight){
+    const arc=arcPoints(p0,p1,0.22);
+    L.polyline(arc,{color:'#fff',weight:5,opacity:0.6,lineCap:'round'}).addTo(map);
+    L.polyline(arc,{color:'#3b6b7a',weight:2.4,opacity:0.9,dashArray:'2 9',lineCap:'round'}).addTo(map);
+    const mid=arc[Math.floor(arc.length/2)];
+    L.marker(mid,{icon:L.divIcon({className:'',html:'<div style="font-size:15px;transform:translate(-50%,-50%)">✈</div>',iconSize:[0,0]}),interactive:false}).addTo(map);
+  }else{
+    L.polyline([p0,p1],{color:'#fff',weight:5,opacity:0.55}).addTo(map);
+    L.polyline([p0,p1],{color:'#c8873f',weight:2.6,opacity:0.9,dashArray:'7 8'}).addTo(map);
+  }
 }
-const routePts=routePairs.map(o=>P(o.a[0],o.a[1])); // 전체 fit 계산용
 
-const MAP=document.getElementById('map');
-const home={x:-4,y:-4,w:MW+8,h:MH+8};
-let vb={...home};
-function setVB(){MAP.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);}
-
-function buildMap(){
-  let s='';
-  s+=`<rect x="-300" y="-300" width="800" height="800" fill="#cfe0e2"/>`;
-  s+=`<path d="${coastPath}" fill="#cdd9b0" stroke="#a9bd86" stroke-width="0.4" stroke-linejoin="round"/>`;
-  // 이동 경로: 드라이브 구간(주황 점선) vs 비행 구간(하늘색 넓은 점선 + 비행기 표시)
-  routeSegs.forEach(seg=>{
-    const [x0,y0]=seg.p0,[x1,y1]=seg.p1;
-    const d=`M ${x0.toFixed(2)} ${y0.toFixed(2)} L ${x1.toFixed(2)} ${y1.toFixed(2)}`;
-    if(seg.mode==='flight'){
-      s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="0.6"/>`;
-      s+=`<path d="${d}" fill="none" stroke="#3b6b7a" stroke-width="0.55" stroke-dasharray="0.4 2.6" stroke-linecap="round" opacity="0.9"/>`;
-      const mx=(x0+x1)/2, my=(y0+y1)/2;
-      const ang=Math.atan2(y1-y0,x1-x0)*180/Math.PI;
-      s+=`<text x="${mx.toFixed(2)}" y="${my.toFixed(2)}" font-size="3.4" text-anchor="middle" dominant-baseline="middle" transform="rotate(${ang.toFixed(1)} ${mx.toFixed(2)} ${my.toFixed(2)})">✈</text>`;
-    }else{
-      s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>`;
-      s+=`<path d="${d}" fill="none" stroke="#c8873f" stroke-width="0.6" stroke-dasharray="1.4 2.2" stroke-linecap="round" opacity="0.9"/>`;
-    }
+// 날짜별 핀 레이어 (작은 번호 마커)
+function pinIcon(color,num){
+  return L.divIcon({
+    className:'',
+    html:`<div style="width:15px;height:15px;border-radius:50%;background:${color};border:1.5px solid #fff;
+      box-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;
+      font-size:8px;font-weight:700;color:#fff;font-family:Georgia,serif;">${num}</div>`,
+    iconSize:[15,15],iconAnchor:[7.5,7.5]
   });
-  // 날짜별 핀 그룹
-  DAYS.forEach((d,di)=>{
-    s+=`<g class="pin-grp" id="pins-${di}" style="opacity:0;pointer-events:none">`;
-    let order=0;
-    d.stops.forEach((st)=>{
-      if(st.nopin) return;
-      const[x,y]=P(st.lng,st.lat); if(!inMap(y))return;
-      order++;
-      const col=C[st.t]||'#5a8f5a';
-      s+=`<circle cx="${x}" cy="${y}" r="1.6" fill="${col}" stroke="#fff" stroke-width="0.5"/>`;
-      s+=`<text x="${x}" y="${(y-2.4).toFixed(2)}" font-size="2.1" text-anchor="middle" class="mm-lab">${order}</text>`;
-    });
-    s+=`</g>`;
-  });
-  MAP.innerHTML=s;
-  setVB();
 }
-buildMap();
-
+const dayLayers=DAYS.map((d)=>{
+  const grp=L.layerGroup();
+  let order=0;
+  d.stops.forEach(st=>{
+    if(st.nopin||st.nomap) return;
+    order++;
+    const col=C[st.t]||'#5a8f5a';
+    L.marker([st.lat,st.lng],{icon:pinIcon(col,order)}).addTo(grp);
+  });
+  return grp;
+});
+let curLayer=null;
 function showDayPins(di){
-  DAYS.forEach((d,i)=>{const gEl=document.getElementById('pins-'+i);if(gEl)gEl.style.opacity=(i===di)?'1':'0';});
+  if(curLayer) map.removeLayer(curLayer);
+  curLayer=dayLayers[di];
+  if(curLayer) curLayer.addTo(map);
 }
 
 /* ===== 시트가 덮는 영역을 피해 지도 배율/위치를 맞추는 안전영역 핏 ===== */
-const mapzoneEl=document.getElementById('mapzone');
 function currentCoveredPx(){
-  // 시트가 화면 하단에서 지도를 가리는 높이(px)
   if(!sheetEl) return 0;
-  const sh = sheetFullH || 0;
-  const ty = sheetTranslateY();
-  return Math.max(0, sh - ty);
+  const sh=sheetFullH||0;
+  const ty=sheetTranslateY();
+  return Math.max(0,sh-ty);
 }
 function sheetTranslateY(){
-  const m = /translateY\(([-\d.]+)px\)/.exec(sheetEl.style.transform||'');
-  return m ? parseFloat(m[1]) : detentY[curDetent]||0;
-}
-function bboxOf(pts,pad){
-  let x0=Infinity,x1=-Infinity,y0=Infinity,y1=-Infinity;
-  pts.forEach(([x,y])=>{if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;});
-  if(!isFinite(x0)) return null;
-  const w=Math.max(x1-x0,2), h=Math.max(y1-y0,2);
-  const px=w*pad, py=h*pad;
-  return {x0:x0-px,x1:x1+px,y0:y0-py,y1:y1+py};
-}
-function fitBBoxSafeArea(bb){
-  if(!bb||!mapzoneEl) return;
-  const pxW=mapzoneEl.clientWidth||1, pxH=mapzoneEl.clientHeight||1;
-  const covered=currentCoveredPx();
-  const visibleH=Math.max(pxH*0.28, pxH-covered); // 최소 28%는 항상 확보
-  const targetAspect=pxW/visibleH;
-  let bw=bb.x1-bb.x0, bh=bb.y1-bb.y0;
-  const cx=(bb.x0+bb.x1)/2, cy=(bb.y0+bb.y1)/2;
-  let vw,vh;
-  if(bw/bh>targetAspect){ vw=bw; vh=bw/targetAspect; }
-  else{ vh=bh; vw=bh*targetAspect; }
-  vb={x:cx-vw/2,y:cy-vh/2,w:vw,h:vh};
-  setVB();
+  const m=/translateY\(([-\d.]+)px\)/.exec(sheetEl.style.transform||'');
+  return m?parseFloat(m[1]):detentY[curDetent]||0;
 }
 function fitDayToSafeArea(di){
   const d=DAYS[di]; if(!d) return;
-  const pts=[];
-  d.stops.forEach(st=>{ if(st.nopin) return; const[x,y]=P(st.lng,st.lat); if(inMap(y)) pts.push([x,y]); });
-  const bb=bboxOf(pts.length?pts:routePts,0.35);
-  fitBBoxSafeArea(bb);
+  const latlngs=[];
+  d.stops.forEach(st=>{ if(st.nopin||st.nomap) return; latlngs.push([st.lat,st.lng]); });
+  const bounds=latlngs.length?L.latLngBounds(latlngs):L.latLngBounds(routeLatLngs);
+  const covered=currentCoveredPx();
+  map.fitBounds(bounds,{
+    paddingTopLeft:[24,24],
+    paddingBottomRight:[24,covered+24],
+    maxZoom:9 // 너무 확대되지 않도록 상한
+  });
 }
 
-/* 제스처 */
-const clampW=w=>Math.min(Math.max(w,home.w*0.12),home.w*1.6);
-function zoomAt(cx,cy,f){const nw=clampW(vb.w*f),nh=nw*(vb.h/vb.w);vb.x=cx-(cx-vb.x)*(nw/vb.w);vb.y=cy-(cy-vb.y)*(nh/vb.h);vb.w=nw;vb.h=nh;setVB();}
-const sp=(cx,cy)=>{const r=MAP.getBoundingClientRect();return[vb.x+(cx-r.left)/r.width*vb.w, vb.y+(cy-r.top)/r.height*vb.h];};
-document.getElementById('zin').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,0.7);
-document.getElementById('zout').onclick=()=>zoomAt(vb.x+vb.w/2,vb.y+vb.h/2,1.4);
+document.getElementById('zin').onclick=()=>map.zoomIn();
+document.getElementById('zout').onclick=()=>map.zoomOut();
 document.getElementById('zfit').onclick=()=>{fitDayToSafeArea(cur);};
-MAP.addEventListener('wheel',e=>{e.preventDefault();const[cx,cy]=sp(e.clientX,e.clientY);zoomAt(cx,cy,e.deltaY>0?1.15:0.87);},{passive:false});
-let md=false,ml=null;
-MAP.addEventListener('mousedown',e=>{md=true;ml=[e.clientX,e.clientY];});
-window.addEventListener('mousemove',e=>{if(!md)return;const r=MAP.getBoundingClientRect();vb.x-=(e.clientX-ml[0])/r.width*vb.w;vb.y-=(e.clientY-ml[1])/r.height*vb.h;ml=[e.clientX,e.clientY];setVB();});
-window.addEventListener('mouseup',()=>md=false);
-MAP.addEventListener('dblclick',e=>{const[cx,cy]=sp(e.clientX,e.clientY);zoomAt(cx,cy,0.6);});
-let tl=null,pinch=null;
-MAP.addEventListener('touchstart',e=>{
-  if(e.touches.length===1){tl=[e.touches[0].clientX,e.touches[0].clientY];pinch=null;}
-  else if(e.touches.length===2){const a=e.touches[0],b=e.touches[1];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),c:sp((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2)};tl=null;}
-},{passive:false});
-MAP.addEventListener('touchmove',e=>{
-  if(e.touches.length===1&&tl){e.preventDefault();const r=MAP.getBoundingClientRect();vb.x-=(e.touches[0].clientX-tl[0])/r.width*vb.w;vb.y-=(e.touches[0].clientY-tl[1])/r.height*vb.h;tl=[e.touches[0].clientX,e.touches[0].clientY];setVB();}
-  else if(e.touches.length===2&&pinch){e.preventDefault();const a=e.touches[0],b=e.touches[1];const nd=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);zoomAt(pinch.c[0],pinch.c[1],pinch.d/nd);pinch.d=nd;}
-},{passive:false});
-MAP.addEventListener('touchend',e=>{if(e.touches.length===0){tl=null;pinch=null;}});
 
 /* 카드 */
 const track=document.getElementById('track');
