@@ -1,4 +1,5 @@
-<!-- BUILD: v8-minzoom-safety (지도 확대 padding→panBy 수정 버전) -->
+
+<!-- BUILD: v10-realpin-routes-fixed (지도 확대 padding→panBy 수정 버전) -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -20,8 +21,8 @@
     background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
   #app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative;z-index:0}
 
-  .topbar{padding:calc(13px + env(safe-area-inset-top)) 18px 11px;border-bottom:1px solid var(--line);background:var(--paper);flex-shrink:0}
-  .eyebrow{font-size:10px;letter-spacing:.26em;text-transform:uppercase;color:var(--tussock);font-weight:700}
+  .topbar{padding:calc(11px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid var(--line);background:var(--paper);flex-shrink:0}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--tussock);font-weight:700}
   .topbar h1{font-family:Georgia,serif;font-size:18px;font-weight:700;margin-top:3px;line-height:1.1}
   .topbar h1 em{font-style:italic;color:var(--glacier)}
   .trip{font-size:10.5px;color:#6b6353;margin-top:5px;line-height:1.4}
@@ -103,7 +104,7 @@
   .navbtns button:disabled{opacity:.35}
   .navbtns .prog{flex:0 0 auto;display:flex;align-items:center;font-size:12px;color:#8a8272;font-weight:700;padding:0 4px}
 
-  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px}
   .legend span{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#8a8272}
   .dot{width:9px;height:9px;border-radius:50%}
 
@@ -113,9 +114,7 @@
 <body>
 <div id="app">
   <div class="topbar">
-    <div class="eyebrow">South Island · New Zealand <span style="opacity:.5;font-weight:400">· v8</span></div>
-    <h1>뉴질랜드 남섬 <em>로드트립</em></h1>
-    <div class="trip"><b>1/25</b> 인천 출발 · <b>2/5</b> 귀국 — 인천✈오클랜드✈퀸즈타운 → 캠핑카 로드투어 → 크라이스트처치✈오클랜드✈인천</div>
+    <div class="eyebrow">SOUTH ISLAND · NEW ZEALAND</div>
     <div class="legend">
       <span><i class="dot" style="background:#c8873f"></i>관광·뷰</span>
       <span><i class="dot" style="background:#3b6b7a"></i>트래킹·투어</span>
@@ -165,12 +164,12 @@ const DAYS=[
  ]},
  {n:1,date:'1/26',title:'오클랜드 → 퀸즈타운',en:'Auckland · Queenstown',stay:'Lomond Lodge Queenstown',mapAnchor:[168.66,-45.03],
   stops:[
-   {t:'move',name:'오클랜드 도착',ko:'',time:'09:55',lat:-37.0082,lng:174.7850,nomap:true,desc:'오전 9:55 오클랜드 도착. 식사 후 시내 간단히 구경.'},
-   {t:'move',name:'퀸즈타운으로 이동',ko:'국내선 → 숙소',time:'',lat:-45.0311622,lng:168.6615692,desc:'국내선으로 퀸즈타운 이동 후 숙소 체크인.'},
+   {t:'move',name:'오클랜드 도착',ko:'',time:'09:55',lat:-37.0082,lng:174.7850,desc:'오전 9:55 오클랜드 도착. 식사 후 시내 간단히 구경.'},
+   {t:'move',name:'퀸즈타운으로 이동',ko:'국내선 → 숙소',time:'',lat:-45.0311622,lng:168.6615692,flight:true,desc:'국내선으로 퀸즈타운 이동 후 숙소 체크인.'},
  ]},
  {n:2,date:'1/27',title:'밀포드 사운드',en:'Milford Sound',stay:'Lomond Lodge Queenstown',mapAnchor:[167.9,-44.8],flightLeg:true,
   stops:[
-   {t:'tour',name:'밀포드 사운드 경비행기 + 크루즈',ko:'오전',time:'오전',lat:-44.6717,lng:167.9256,desc:'왕복 경관 비행 + 2시간 보트 크루즈. 오전 8:30 타임 추천.'},
+   {t:'tour',name:'밀포드 사운드 경비행기 + 크루즈',ko:'오전',time:'오전',lat:-44.6717,lng:167.9256,flight:true,desc:'왕복 경관 비행 + 2시간 보트 크루즈. 오전 8:30 타임 추천.'},
    {t:'move',name:'오후 일정 (자유)',ko:'',time:'오후',lat:0,lng:0,nomap:true,nomap:true,nopin:true,desc:'투어 후 오후는 비워둠 — 퀸즈타운 복귀 후 자유 시간.'},
  ]},
  {n:3,date:'1/28',title:'퀸즈타운 시내',en:'Queenstown town day',stay:'Lomond Lodge Queenstown',mapAnchor:[168.66,-45.03],
@@ -185,7 +184,6 @@ const DAYS=[
    {t:'food',name:'Cardrona Hotel',ko:'카드로나 호텔',time:'',lat:-44.8814833,lng:169.0036,desc:'엽서에 자주 등장하는 역사적 건물. 점심 좋음.'},
    {t:'food',name:'Rippon',ko:'리폰 와이너리',time:'',lat:-44.6954936,lng:169.1055053,desc:'호수 전망 압권. 예약 권장.'},
    {t:'view',name:'That Wanaka Tree',ko:'와나카 트리',time:'',lat:-44.6983476,lng:169.1175501,desc:'와나카의 상징. 해질녘이 가장 아름다움.'},
-   {t:'view',name:'Puzzling World',ko:'퍼즐링 월드',time:'',lat:-44.6967084,lng:169.1615767,desc:'미로·착시 체험. 비 오는 날에도 좋음.'},
  ]},
  {n:5,date:'1/30',title:'마운트쿡',en:'Aoraki / Mount Cook',stay:'Glentanner Park Centre',mapAnchor:[170.0,-43.9],
   stops:[
@@ -195,7 +193,6 @@ const DAYS=[
    {t:'view',name:"Peter's Lookout",ko:'피터스 룩아웃',time:'',lat:-44.0890299,lng:170.1357847,desc:'푸카키 + 마운트쿡 설산. 남섬 최고 전망.'},
    {t:'tour',name:'Hooker Valley Track',ko:'후커밸리 트랙',time:'',lat:-43.7181257,lng:170.0939684,desc:'왕복 10km·3~4h 평탄. 오후 2시 전 출발 권장.'},
    {t:'view',name:'Tasman Glacier Viewpoint',ko:'타즈먼 빙하 전망',time:'',lat:-43.6979863,lng:170.1629481,desc:'타즈먼 빙하호 전망대.'},
-   {t:'tour',name:'Kea Point Track',ko:'키 포인트 트랙',time:'',lat:-43.7101993,lng:170.0835514,desc:'짧고 전망 좋음. 시간 부족할 때.'},
    {t:'food',name:'The Hermitage Hotel',ko:'허미티지 호텔',time:'',lat:-43.7326765,lng:170.0929023,desc:'카페·레스토랑·전망 즐기기 좋음.'},
  ]},
  {n:6,date:'1/31',title:'테카포',en:'Lake Tekapo',stay:'Lakes Edge Holiday Park',mapAnchor:[170.3,-43.9],
@@ -232,11 +229,11 @@ const DAYS=[
   stops:[
    {t:'tour',name:'향유고래 관찰',ko:'Whale Watch Kaikoura',time:'오전',lat:-42.4088,lng:173.7010,desc:'연중 상주 향유고래. 오전 타임(파도 잔잔).'},
    {t:'move',name:'크라이스트처치로 이동 · 렌터카 반납',ko:'',time:'',lat:-43.48763,lng:172.5374026,desc:'카이코우라 → 크라이스트처치 이동 후 렌터카 반납.'},
-   {t:'move',name:'오클랜드로 이동',ko:'CHC ✈ AKL',time:'',lat:-37.0082,lng:174.7850,nomap:true,desc:'국내선으로 오클랜드 이동. Pullman Auckland 1박.'},
+   {t:'move',name:'오클랜드로 이동',ko:'CHC ✈ AKL',time:'',lat:-37.0082,lng:174.7850,flight:true,desc:'국내선으로 오클랜드 이동. Pullman Auckland 1박.'},
  ]},
  {n:'✈',date:'2/5',title:'오클랜드 → 인천',en:'Fly home',stay:'',leg:true,mapAnchor:[174.0,-40.0],flightLeg:true,
   stops:[
-   {t:'move',name:'오클랜드 → 인천',ko:'AKL ✈ ICN',time:'11:55',lat:-37.0082,lng:174.7850,nomap:true,desc:'오전 11:55 인천행. 전날 오클랜드 도착으로 여유 확보.'},
+   {t:'move',name:'오클랜드 → 인천',ko:'AKL ✈ ICN',time:'11:55',lat:-37.0082,lng:174.7850,desc:'오전 11:55 인천행. 전날 오클랜드 도착으로 여유 확보.'},
  ]},
 ];
 
@@ -253,8 +250,8 @@ function arcPoints(p0,p1,bend,steps){
   const mx=(p0[0]+p1[0])/2, my=(p0[1]+p1[1])/2;
   const dx=p1[0]-p0[0], dy=p1[1]-p0[1];
   const dist=Math.hypot(dx,dy)||1e-6;
-  const px=-dy/dist, py=dx/dist; // 진행방향의 수직 벡터
-  const cx=mx+px*dist*bend, cy=my+py*dist*bend; // 2차 베지어 제어점
+  const px=-dy/dist, py=dx/dist;
+  const cx=mx+px*dist*bend, cy=my+py*dist*bend;
   const pts=[];
   for(let i=0;i<=steps;i++){
     const t=i/steps;
@@ -265,22 +262,36 @@ function arcPoints(p0,p1,bend,steps){
   return pts;
 }
 
-// 이동경로: 날짜(숙박 거점) 단위로 연결. routeVia가 있으면 그 날의 특정 지점들을 실제 경유지로 통과
-// 비행 구간(flightLeg로 표시된 날)은 곡선 아크로 구분
-const routePairs=DAYS.map(d=>({d,a:d.mapAnchor})).filter(o=>o.a);
-const routeLatLngs=routePairs.map(o=>[o.a[1],o.a[0]]);
-for(let i=1;i<routePairs.length;i++){
-  const p0=[routePairs[i-1].a[1],routePairs[i-1].a[0]];
-  const p1=[routePairs[i].a[1],routePairs[i].a[0]];
-  const isFlight=!!(routePairs[i-1].d.flightLeg||routePairs[i].d.flightLeg);
+// ===== 이동경로: 모든 날짜의 실제 핀 좌표를 방문 순서대로 연결 =====
+// - 지점(stop)에 flight:true가 있으면, 그 지점의 앞뒤 구간 모두 "비행"으로 표시되고
+//   그 지점이 속한 날짜에 귀속됨 (예: 밀포드 왕복 비행 2구간 모두 1/27로 귀속)
+// - 나머지(육로) 구간은 도착하는 날짜에 귀속됨
+// - 실제 핀 좌표를 그대로 쓰므로 선의 끝이 항상 핀과 정확히 연결됨
+const chain=[];
+DAYS.forEach((d,di)=>{
+  d.stops.forEach(s=>{ if(s.nopin||s.nomap) return; chain.push({di,d,s}); });
+});
+const routeLatLngs=chain.map(o=>[o.s.lat,o.s.lng]);
+const segmentLayers={};
+function segGroup(di){ if(!segmentLayers[di]) segmentLayers[di]=L.layerGroup(); return segmentLayers[di]; }
+
+for(let i=1;i<chain.length;i++){
+  const a=chain[i-1], b=chain[i];
+  const p0=[a.s.lat,a.s.lng], p1=[b.s.lat,b.s.lng];
+  const aFlight=!!a.s.flight, bFlight=!!b.s.flight;
+  const isFlight=aFlight||bFlight;
+  const owner=isFlight?(bFlight?b.di:a.di):b.di;
+  const grp=segGroup(owner);
   if(isFlight){
     const arc=arcPoints(p0,p1,0.22);
-    L.polyline(arc,{color:'#fff',weight:5,opacity:0.6,lineCap:'round'}).addTo(map);
-    L.polyline(arc,{color:'#3b6b7a',weight:2.4,opacity:0.9,dashArray:'2 9',lineCap:'round'}).addTo(map);
+    L.polyline(arc,{color:'#fff',weight:5,opacity:0.6,lineCap:'round'}).addTo(grp);
+    L.polyline(arc,{color:'#3b6b7a',weight:2.4,opacity:0.9,dashArray:'2 9',lineCap:'round'}).addTo(grp);
     const mid=arc[Math.floor(arc.length/2)];
-    L.marker(mid,{icon:L.divIcon({className:'',html:'<div style="font-size:15px;transform:translate(-50%,-50%)">✈</div>',iconSize:[0,0]}),interactive:false}).addTo(map);
+    L.marker(mid,{icon:L.divIcon({className:'',html:'<div style="font-size:15px;transform:translate(-50%,-50%)">✈</div>',iconSize:[0,0]}),interactive:false}).addTo(grp);
+  }else{
+    L.polyline([p0,p1],{color:'#fff',weight:5,opacity:0.55}).addTo(grp);
+    L.polyline([p0,p1],{color:'#c8873f',weight:2.6,opacity:0.9,dashArray:'7 8'}).addTo(grp);
   }
-  // 육로 이동 구간은 선을 그리지 않음(핀만 표시)
 }
 
 // 날짜별 핀 레이어 (작은 번호 마커)
@@ -305,13 +316,18 @@ const dayLayers=DAYS.map((d)=>{
   return grp;
 });
 let curLayer=null;
+let curSegLayer=null;
 function showDayPins(di){
   if(curLayer) map.removeLayer(curLayer);
   curLayer=dayLayers[di];
   if(curLayer) curLayer.addTo(map);
+  if(curSegLayer) map.removeLayer(curSegLayer);
+  curSegLayer=segmentLayers[di]||null;
+  if(curSegLayer) curSegLayer.addTo(map);
 }
 
 /* ===== 시트가 덮는 영역을 피해 지도 배율/위치를 맞추는 안전영역 핏 ===== */
+const mapzoneEl=document.getElementById('mapzone');
 function currentCoveredPx(){
   if(!sheetEl) return 0;
   const sh=sheetFullH||0;
@@ -327,13 +343,16 @@ function fitDayToSafeArea(di){
   const latlngs=[];
   d.stops.forEach(st=>{ if(st.nopin||st.nomap) return; latlngs.push([st.lat,st.lng]); });
   const bounds=latlngs.length?L.latLngBounds(latlngs):L.latLngBounds(routeLatLngs);
-  // 패딩은 작고 고정된 값만 사용 (시트 높이를 패딩에 반영하면 지점이 가까운 날 과도하게 축소되는 문제가 있었음)
-  map.fitBounds(bounds,{padding:[28,28],maxZoom:9,animate:false});
-  // 확대/위치를 잡은 뒤, 시트가 가리는 만큼만 살짝 위로 이동시켜 핀이 시트 뒤에 가려지지 않게 함
-  const covered=currentCoveredPx();
-  if(covered>0) map.panBy([0,covered/2],{animate:false});
-  // 안전장치: 어떤 경우에도 지도가 남섬 전체 이상으로 과도하게 축소되지 않도록 최소 줌 레벨 강제
-  if(map.getZoom()<7) map.setZoom(7,{animate:false});
+  // 시트가 가리는 높이를 하단 패딩에 반영하되, 지도 높이의 42%로 상한을 둬서
+  // 지점이 서로 가까운 날에도 지도가 과도하게 축소되지 않게 함
+  const mapH=(mapzoneEl&&mapzoneEl.clientHeight)||600;
+  const covered=Math.min(currentCoveredPx(), mapH*0.42);
+  map.fitBounds(bounds,{
+    paddingTopLeft:[30,30],
+    paddingBottomRight:[30,covered+30],
+    maxZoom:9,
+    animate:false
+  });
 }
 
 document.getElementById('zin').onclick=()=>map.zoomIn();
