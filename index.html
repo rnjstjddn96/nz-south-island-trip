@@ -1,3 +1,4 @@
+<!-- BUILD: v8-minzoom-safety (지도 확대 padding→panBy 수정 버전) -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -112,7 +113,7 @@
 <body>
 <div id="app">
   <div class="topbar">
-    <div class="eyebrow">South Island · New Zealand</div>
+    <div class="eyebrow">South Island · New Zealand <span style="opacity:.5;font-weight:400">· v8</span></div>
     <h1>뉴질랜드 남섬 <em>로드트립</em></h1>
     <div class="trip"><b>1/25</b> 인천 출발 · <b>2/5</b> 귀국 — 인천✈오클랜드✈퀸즈타운 → 캠핑카 로드투어 → 크라이스트처치✈오클랜드✈인천</div>
     <div class="legend">
@@ -327,10 +328,12 @@ function fitDayToSafeArea(di){
   d.stops.forEach(st=>{ if(st.nopin||st.nomap) return; latlngs.push([st.lat,st.lng]); });
   const bounds=latlngs.length?L.latLngBounds(latlngs):L.latLngBounds(routeLatLngs);
   // 패딩은 작고 고정된 값만 사용 (시트 높이를 패딩에 반영하면 지점이 가까운 날 과도하게 축소되는 문제가 있었음)
-  map.fitBounds(bounds,{padding:[28,28],maxZoom:9});
+  map.fitBounds(bounds,{padding:[28,28],maxZoom:9,animate:false});
   // 확대/위치를 잡은 뒤, 시트가 가리는 만큼만 살짝 위로 이동시켜 핀이 시트 뒤에 가려지지 않게 함
   const covered=currentCoveredPx();
   if(covered>0) map.panBy([0,covered/2],{animate:false});
+  // 안전장치: 어떤 경우에도 지도가 남섬 전체 이상으로 과도하게 축소되지 않도록 최소 줌 레벨 강제
+  if(map.getZoom()<7) map.setZoom(7,{animate:false});
 }
 
 document.getElementById('zin').onclick=()=>map.zoomIn();
