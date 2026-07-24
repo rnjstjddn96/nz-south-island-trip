@@ -326,12 +326,11 @@ function fitDayToSafeArea(di){
   const latlngs=[];
   d.stops.forEach(st=>{ if(st.nopin||st.nomap) return; latlngs.push([st.lat,st.lng]); });
   const bounds=latlngs.length?L.latLngBounds(latlngs):L.latLngBounds(routeLatLngs);
+  // 패딩은 작고 고정된 값만 사용 (시트 높이를 패딩에 반영하면 지점이 가까운 날 과도하게 축소되는 문제가 있었음)
+  map.fitBounds(bounds,{padding:[28,28],maxZoom:9});
+  // 확대/위치를 잡은 뒤, 시트가 가리는 만큼만 살짝 위로 이동시켜 핀이 시트 뒤에 가려지지 않게 함
   const covered=currentCoveredPx();
-  map.fitBounds(bounds,{
-    paddingTopLeft:[24,24],
-    paddingBottomRight:[24,covered+24],
-    maxZoom:9 // 너무 확대되지 않도록 상한
-  });
+  if(covered>0) map.panBy([0,covered/2],{animate:false});
 }
 
 document.getElementById('zin').onclick=()=>map.zoomIn();
