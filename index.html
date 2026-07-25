@@ -1,5 +1,4 @@
-
-<!-- BUILD: v10-realpin-routes-fixed (지도 확대 padding→panBy 수정 버전) -->
+<!-- BUILD: v10-realpin-routes-verified -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -164,13 +163,16 @@ const DAYS=[
  ]},
  {n:1,date:'1/26',title:'오클랜드 → 퀸즈타운',en:'Auckland · Queenstown',stay:'Lomond Lodge Queenstown',mapAnchor:[168.66,-45.03],
   stops:[
-   {t:'move',name:'오클랜드 도착',ko:'',time:'09:55',lat:-37.0082,lng:174.7850,desc:'오전 9:55 오클랜드 도착. 식사 후 시내 간단히 구경.'},
-   {t:'move',name:'퀸즈타운으로 이동',ko:'국내선 → 숙소',time:'',lat:-45.0311622,lng:168.6615692,flight:true,desc:'국내선으로 퀸즈타운 이동 후 숙소 체크인.'},
+   {t:'move',name:'오클랜드 도착',ko:'',time:'',lat:-37.0082,lng:174.7850,desc:'입국심사·수하물 수령 후 시내로 이동.'},
+   {t:'food',name:'Amano',ko:'브리토마트 점심',time:'',lat:-36.8444119,lng:174.770464,desc:'평점 4.6, 브리토마트역 바로 옆. 캐주얼하게 즐기기 좋은 곳.'},
+   {t:'view',name:'Auckland Waterfront',ko:'비아덕트 하버',time:'',lat:-36.842996299999996,lng:174.761586,desc:'항구 따라 산책. 요트·페리 구경하며 여유롭게.'},
+   {t:'view',name:'Sky Tower',ko:'스카이타워',time:'',lat:-36.848448,lng:174.762191,desc:'328m 전망대. 티켓 구매·엘리베이터 대기 포함 1.5시간 정도.'},
+   {t:'move',name:'퀸즈타운으로 이동',ko:'국내선 → 숙소',time:'19:20',lat:-45.0311622,lng:168.6615692,flight:true,desc:'국내선으로 퀸즈타운 이동 후 숙소 체크인, 바로 휴식.'},
  ]},
  {n:2,date:'1/27',title:'밀포드 사운드',en:'Milford Sound',stay:'Lomond Lodge Queenstown',mapAnchor:[167.9,-44.8],flightLeg:true,
   stops:[
    {t:'tour',name:'밀포드 사운드 경비행기 + 크루즈',ko:'오전',time:'오전',lat:-44.6717,lng:167.9256,flight:true,desc:'왕복 경관 비행 + 2시간 보트 크루즈. 오전 8:30 타임 추천.'},
-   {t:'move',name:'오후 일정 (자유)',ko:'',time:'오후',lat:0,lng:0,nomap:true,nomap:true,nopin:true,desc:'투어 후 오후는 비워둠 — 퀸즈타운 복귀 후 자유 시간.'},
+   {t:'tour',name:'Onsen Hot Pools',ko:'온센 핫풀',time:'저녁',lat:-44.9836,lng:168.6642,desc:'투어 마치고 퀸즈타운 복귀 후 저녁에 방문. 협곡 전망 프라이빗 온천으로 하루 마무리.'},
  ]},
  {n:3,date:'1/28',title:'퀸즈타운 시내',en:'Queenstown town day',stay:'Lomond Lodge Queenstown',mapAnchor:[168.66,-45.03],
   stops:[
