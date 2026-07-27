@@ -1,3 +1,4 @@
+
 <!-- BUILD: v10-realpin-routes-verified -->
 <!DOCTYPE html>
 <html lang="ko">
@@ -190,7 +191,7 @@ const DAYS=[
  ]},
  {n:4,date:'1/29',title:'캠핑카 대여 → 와나카',en:'Pick up campervan · Wanaka',stay:'Tasman Holiday Parks — Wanaka',mapAnchor:[169.0,-44.85],
   stops:[
-   {t:'move',name:'캠핑카 대여',ko:'50 Lucas Place, Frankton',time:'오전',lat:-45.0261796,lng:168.7380292,desc:'오전에 캠핑카 픽업. 주소: 50 Lucas Place, Frankton, Queenstown 9300. 이후 와나카로 출발.'},
+   {t:'move',name:'캠핑카 대여',ko:'9 Purple Ash Avenue, Frankton',time:'오전',lat:-45.0203561,lng:168.7548191,desc:'오전에 캠핑카 픽업. 주소: 9 Purple Ash Avenue, Frankton, Queenstown 9300. 이후 와나카로 출발.'},
    {t:'view',name:'Arrowtown',ko:'애로우타운',time:'',lat:-44.9424921,lng:168.8283058,desc:'금광 시대 그대로 보존된 역사 마을. 크라운 레인지 오르기 전 잠깐 들르기 좋음.'},
    {t:'food',name:'Provisions of Arrowtown',ko:'브런치',time:'',lat:-44.9389629,lng:168.8346428,desc:'평점 4.5, 정원 좌석 있는 브런치 카페. 브리스킷·버터밀크 와플 인기.'},
    {t:'view',name:'Crown Range Summit',ko:'크라운 레인지',time:'',lat:-44.9924798,lng:168.9389039,desc:'NZ에서 가장 아름다운 드라이브. 전망대 사진 필수.'},
@@ -391,8 +392,8 @@ DAYS.forEach((d,i)=>{
       ${d.stops.map((s)=>{
         const num = s.nopin ? '·' : (++order);
         const mapLink = s.nomap ? '' :
-          (s.name.includes('50 Lucas')||s.name.includes('캠핑카 대여')
-            ? `<a class="stop-map" href="${gLatLng(s.lat,s.lng,'Campervan Pickup - 50 Lucas Place')}" target="_blank" rel="noopener">지도 ↗</a>`
+          (s.name.includes('캠핑카 대여')
+            ? `<a class="stop-map" href="${gLatLng(s.lat,s.lng,'Campervan Pickup - 9 Purple Ash Avenue')}" target="_blank" rel="noopener">지도 ↗</a>`
             : `<a class="stop-map" href="${g(s.name,s.ko)}" target="_blank" rel="noopener">지도 ↗</a>`);
         return `
        <div class="stop">
