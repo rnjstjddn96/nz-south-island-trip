@@ -1,5 +1,6 @@
 
-<!-- BUILD: v10-realpin-routes-verified -->
+
+<!-- BUILD: v12-southern-alpine-theme -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -10,105 +11,118 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <style>
   :root{
-    --ink:#14261f; --paper:#f3efe4;
-    --tussock:#c8873f; --glacier:#3b6b7a; --lupin:#7d6a9c;
-    --line:#ddd5c3; --white:#fffdf7;
-    --land:#cdd9b0; --land-edge:#a9bd86; --sea:#cfe0e2;
+    --ink:#102a36; --paper:#f4f7f4;
+    --tussock:#e59a68; --glacier:#56a9ad; --lupin:#8b718f;
+    --forest:#527565; --line:#d9e2df; --white:#fff;
+    --land:#dfe9db; --land-edge:#b7cbbd; --sea:#cfe2df;
+    --night-soft:#173b49; --glacier-pale:#dceceb; --stone:#6c7776;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic","Helvetica Neue",sans-serif;
-    background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
-  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative;z-index:0}
+    background:linear-gradient(155deg,#edf4f2,#f7f5ef);color:var(--ink);-webkit-font-smoothing:antialiased;overflow:hidden}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;position:relative;z-index:0;background:var(--paper)}
 
-  .topbar{padding:calc(11px + env(safe-area-inset-top)) 18px 10px;border-bottom:1px solid var(--line);background:var(--paper);flex-shrink:0}
-  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--tussock);font-weight:700}
+  .topbar{padding:calc(13px + env(safe-area-inset-top)) 18px 12px;border-bottom:0;
+    background:linear-gradient(135deg,var(--ink),var(--night-soft));color:#fff;flex-shrink:0}
+  .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#9dd2d1;font-weight:700}
   .topbar h1{font-family:Georgia,serif;font-size:18px;font-weight:700;margin-top:3px;line-height:1.1}
   .topbar h1 em{font-style:italic;color:var(--glacier)}
-  .trip{font-size:10.5px;color:#6b6353;margin-top:5px;line-height:1.4}
-  .trip b{color:var(--ink)}
+  .trip{font-size:10.5px;color:#c9d9da;margin-top:5px;line-height:1.4}
+  .trip b{color:#fff}
 
-  .daynav{display:flex;gap:7px;overflow-x:auto;padding:10px 18px;background:var(--paper);
+  .daynav{display:flex;gap:8px;overflow-x:auto;padding:11px 18px;background:var(--white);
     border-bottom:1px solid var(--line);flex-shrink:0;scrollbar-width:none}
   .daynav::-webkit-scrollbar{display:none}
-  .chip{flex-shrink:0;padding:7px 13px;border-radius:20px;background:#fff;border:1px solid var(--line);
-    font-size:12px;font-weight:600;color:#6b6353;white-space:nowrap;cursor:pointer;transition:all .15s}
-  .chip .cd{font-size:9.5px;color:#a99f86;display:block;font-weight:700;letter-spacing:.03em}
-  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .chip.on .cd{color:#c8b99a}
+  .chip{flex-shrink:0;padding:8px 13px;border-radius:14px;background:#fff;border:1px solid var(--line);
+    font-size:12px;font-weight:700;color:var(--stone);white-space:nowrap;cursor:pointer;transition:all .15s}
+  .chip .cd{font-size:9.5px;color:#98a3a1;display:block;font-weight:700;letter-spacing:.03em}
+  .chip.on{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 5px 12px rgba(16,42,54,.18)}
+  .chip.on .cd{color:#9dd2d1}
   .chip.leg.on{background:var(--tussock);border-color:var(--tussock)}
 
   .mapzone{position:relative;flex:1;min-height:0;background:var(--sea)}
   .mapzone #map{position:absolute;inset:0;width:100%;height:100%}
-  .mm-badge{position:absolute;left:14px;top:12px;background:rgba(20,38,31,.85);color:#fff;
-    font-size:11px;font-weight:700;padding:5px 11px;border-radius:20px;font-family:Georgia,serif;pointer-events:none;z-index:1500}
+  .mm-badge{position:absolute;left:14px;top:12px;background:rgba(16,42,54,.9);color:#fff;
+    font-size:11px;font-weight:700;padding:7px 11px;border-radius:12px;font-family:Georgia,serif;pointer-events:none;z-index:1500}
   .mm-badge.leg{background:rgba(200,135,63,.9)}
   .mm-zoom{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:1500}
-  .mm-zoom button{width:34px;height:34px;border:1px solid var(--line);background:rgba(255,253,247,.95);
-    border-radius:9px;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+  .mm-zoom button{width:34px;height:34px;border:1px solid rgba(16,42,54,.12);background:rgba(255,255,255,.95);
+    border-radius:11px;font-size:19px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(16,42,54,.14)}
   .mm-zoom button:active{background:#ece7d8}
-  .mm-hint{position:absolute;left:14px;top:48px;font-size:10px;color:#5f7375;
-    background:rgba(255,255,255,.72);padding:3px 9px;border-radius:14px;pointer-events:none;z-index:1500}
+  .mm-hint{position:absolute;left:14px;top:53px;font-size:10px;color:var(--forest);
+    background:rgba(255,255,255,.82);padding:4px 9px;border-radius:12px;pointer-events:none;z-index:1500}
   .pin-grp{transition:opacity .28s}
+  .leaflet-popup-content-wrapper{border-radius:15px;background:#fff;box-shadow:0 12px 32px rgba(16,42,54,.2)}
+  .leaflet-popup-content{margin:13px 15px;min-width:180px;font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+  .leaflet-popup-tip{background:#fff}
+  .pin-popup-cat{font-size:9px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+  .pin-popup-name{margin-top:4px;color:var(--ink);font-size:14px;font-weight:800;line-height:1.35}
+  .pin-popup-time{margin-right:5px;color:var(--tussock);font-size:11px}
+  .pin-popup-desc{margin-top:6px;color:var(--stone);font-size:11.5px;line-height:1.5}
+  .pin-popup-link{display:inline-block;margin-top:8px;padding:4px 9px;border-radius:10px;background:var(--glacier-pale);
+    color:var(--glacier);font-size:10.5px;font-weight:800;text-decoration:none}
 
   /* ---- iOS 스타일 detent 바텀시트 ---- */
-  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);
-    border-radius:18px 18px 0 0;box-shadow:0 -6px 24px rgba(20,20,15,.16);
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:rgba(244,247,244,.98);
+    border-radius:25px 25px 0 0;box-shadow:0 -12px 34px rgba(16,42,54,.16);
     display:flex;flex-direction:column;z-index:2000;
     transition:transform .32s cubic-bezier(.32,.72,0,1);will-change:transform}
   .sheet.dragging{transition:none}
   .sheet-handle{flex-shrink:0;display:flex;justify-content:center;align-items:center;
     padding:9px 0 7px;cursor:grab;touch-action:none}
   .sheet-handle:active{cursor:grabbing}
-  .sheet-handle-bar{width:36px;height:5px;border-radius:3px;background:var(--line)}
+  .sheet-handle-bar{width:38px;height:5px;border-radius:9px;background:#c8d3d0}
 
   .viewport{flex:1;overflow:hidden;position:relative;min-height:0}
   .track{display:flex;height:100%;transition:transform .3s cubic-bezier(.4,.1,.25,1);will-change:transform}
   .card{min-width:100%;height:100%;overflow-y:auto;padding:0 0 24px;-webkit-overflow-scrolling:touch}
 
   .card-head{padding:15px 18px 4px}
-  .card-date{font-size:11px;letter-spacing:.05em;color:var(--tussock);font-weight:700}
-  .card-title{font-size:20px;font-weight:700;font-family:Georgia,serif;margin-top:2px}
-  .card-en{font-size:11px;color:#8a8272;margin-top:1px}
-  .card-stay{display:flex;align-items:center;gap:8px;font-size:12px;color:#6b6353;margin-top:9px;
-    padding:9px 11px;background:#fff;border:1px solid var(--line);border-radius:8px;text-decoration:none}
+  .card-date{font-size:11px;letter-spacing:.08em;color:var(--tussock);font-weight:800}
+  .card-title{font-size:21px;font-weight:700;font-family:Georgia,serif;margin-top:3px}
+  .card-en{font-size:11px;color:var(--stone);margin-top:2px}
+  .card-stay{display:flex;align-items:center;gap:9px;font-size:12px;color:var(--ink);margin-top:10px;
+    padding:11px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;text-decoration:none;font-weight:700}
   .card-stay::before{content:"🛏";flex-shrink:0}
+  .card-stay.card-market::before{content:"🛒"}
   .card-stay .stay-name{flex:1;min-width:0}
   .card-stay .stay-go{flex-shrink:0;font-size:11px;font-weight:700;color:var(--glacier);
-    padding:2px 9px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+    padding:3px 9px;border:1px solid var(--line);border-radius:12px;background:var(--glacier-pale)}
 
-  .note{margin:12px 18px 0;padding:11px 13px;background:#fbf3e6;border:1px solid #e8d6b8;
-    border-radius:9px;font-size:11.5px;color:#8a6a38;line-height:1.55}
-  .note b{color:#6e4f22}
+  .note{margin:12px 18px 0;padding:11px 13px;background:#e7f0ed;border:1px solid #d2e1dc;
+    border-radius:13px;font-size:11.5px;color:#47665b;line-height:1.55}
+  .note b{color:#31564a}
 
   .stoplist{padding:10px 16px 0}
   .stop{display:flex;gap:12px;padding:13px 14px;margin-bottom:9px;background:#fff;
-    border:1px solid var(--line);border-radius:12px}
-  .stop-num{width:26px;height:26px;border-radius:8px;flex-shrink:0;color:#fff;
+    border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 16px rgba(16,42,54,.04)}
+  .stop-num{width:28px;height:28px;border-radius:9px;flex-shrink:0;color:#fff;
     font-size:13px;font-weight:700;font-family:Georgia,serif;
     display:flex;align-items:center;justify-content:center;line-height:1}
   .stop-body{flex:1;min-width:0}
   .stop-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px;gap:8px}
   .stop-cat{font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
   .stop-map{font-size:11.5px;font-weight:700;color:var(--glacier);text-decoration:none;
-    padding:3px 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);white-space:nowrap}
+    padding:4px 10px;border:1px solid var(--line);border-radius:12px;background:var(--glacier-pale);white-space:nowrap}
+  .stop-maps{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
   .stop-name{font-size:15px;font-weight:700;line-height:1.32}
-  .stop-name .ko{color:#8a8272;font-weight:500;font-size:13px}
+  .stop-name .ko{color:var(--stone);font-weight:500;font-size:13px}
   .stop-time{font-size:11px;font-weight:700;color:var(--tussock);margin-right:5px}
-  .stop-desc{font-size:12.5px;color:#6b6353;line-height:1.6;margin-top:5px}
+  .stop-desc{font-size:12.5px;color:var(--stone);line-height:1.6;margin-top:5px}
 
   .navbtns{display:flex;gap:10px;padding:10px 18px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--paper);flex-shrink:0}
-  .navbtns button{flex:1;padding:11px;border:1px solid var(--line);background:#fff;border-radius:10px;
+  .navbtns button{flex:1;padding:11px;border:1px solid var(--line);background:#fff;border-radius:13px;
     font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;font-family:inherit}
   .navbtns button:disabled{opacity:.35}
-  .navbtns .prog{flex:0 0 auto;display:flex;align-items:center;font-size:12px;color:#8a8272;font-weight:700;padding:0 4px}
+  .navbtns .prog{flex:0 0 auto;display:flex;align-items:center;font-size:12px;color:var(--stone);font-weight:700;padding:0 4px}
 
   .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px}
-  .legend span{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#8a8272}
+  .legend span{display:flex;align-items:center;gap:4px;font-size:10.5px;color:#c9d9da}
   .dot{width:9px;height:9px;border-radius:50%}
 
-  @media(min-width:860px){#app{max-width:520px;margin:0 auto;box-shadow:0 0 60px rgba(0,0,0,.09)}}
+  @media(min-width:860px){#app{max-width:520px;margin:0 auto;box-shadow:0 18px 60px rgba(16,42,54,.14)}}
 </style>
 </head>
 <body>
@@ -116,10 +130,10 @@
   <div class="topbar">
     <div class="eyebrow">SOUTH ISLAND · NEW ZEALAND</div>
     <div class="legend">
-      <span><i class="dot" style="background:#c8873f"></i>관광·뷰</span>
-      <span><i class="dot" style="background:#3b6b7a"></i>트래킹·투어</span>
-      <span><i class="dot" style="background:#7d6a9c"></i>식사</span>
-      <span><i class="dot" style="background:#5a8f5a"></i>이동·기타</span>
+      <span><i class="dot" style="background:#e59a68"></i>관광·뷰</span>
+      <span><i class="dot" style="background:#56a9ad"></i>트래킹·투어</span>
+      <span><i class="dot" style="background:#8b718f"></i>식사</span>
+      <span><i class="dot" style="background:#527565"></i>이동·기타</span>
       <span>✈ 비행 구간</span>
     </div>
   </div>
@@ -147,14 +161,19 @@
 </div>
 
 <script>
-const C={view:'#c8873f',tour:'#3b6b7a',food:'#7d6a9c',move:'#5a8f5a'};
+const C={view:'#e59a68',tour:'#56a9ad',food:'#8b718f',move:'#527565'};
 const TAGKO={view:'관광',tour:'투어',food:'식사',move:'이동'};
 const g=(name,ko)=>{
   let q=name.replace(/\(.*?\)/g,'').trim().replace(/(도착|출발|이동|반납|경유).*$/,'').trim();
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q+' New Zealand')}`;
 };
-// 정확 좌표로 열어야 하는 지점(주소 등)
-const gLatLng=(lat,lng,name)=>`https://www.google.com/maps/search/?api=1&query=${lat},${lng}(${encodeURIComponent(name)})`;
+const placeMapURL=(stop,day)=>{
+  const place=[stop.name,stop.ko,day?.en,'New Zealand'].filter(Boolean).join(' ');
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+};
+const escapeHTML=value=>String(value||'').replace(/[&<>'"]/g,char=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'
+}[char]));
 
 // 일정: 1/25·2/5만 이동(leg), 1/26 = Day1
 const DAYS=[
@@ -162,62 +181,64 @@ const DAYS=[
   stops:[
    {t:'move',name:'인천공항 출발',ko:'',time:'',lat:37.4602,lng:126.4407,nomap:true,desc:'오클랜드행 야간 비행. 남섬 여행의 시작.'},
  ]},
- {n:1,date:'1/26',title:'오클랜드 → 퀸즈타운',en:'Auckland · Queenstown',stay:'Lomond Lodge Queenstown',mapAnchor:[168.66,-45.03],
-  note:'🧳 <b>짐 보관</b>: 입국심사 후 국제선 터미널 내 Secure Travel(직원 상주)에 캐리어를 맡기고 가볍게 시내로 이동하세요. 오후 4:00pm까지는 공항으로 복귀해야 17:50 국내선을 여유 있게 탈 수 있어요.<br><a href="auckland-luggage.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;color:#8a6a38;padding:5px 12px;border:1px solid #e8d6b8;border-radius:14px;background:#fff;text-decoration:none">자세히 보기 →</a>',
+ {n:1,date:'1/26',title:'오클랜드 → 퀸즈타운',en:'Auckland · Queenstown',stay:'Lomond Lodge Motel & Apartments',stayLat:-45.031525,stayLng:168.65726,stayMapUrl:'https://www.google.com/maps/search/?api=1&query=Lomond%20Lodge%20Motel%20%26%20Apartments%20Queenstown%20New%20Zealand',mapAnchor:[168.66,-45.03],
+  note:'🧳 <b>짐 보관</b>: 입국심사 후 국제선 터미널 내 Secure Travel(직원 상주)에 캐리어를 맡기고 가볍게 시내로 이동하세요. 오후 4:00pm까지는 공항으로 복귀해야 17:50 국내선을 여유 있게 탈 수 있어요.<br><a href="auckland-luggage.html" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;font-size:11.5px;font-weight:700;color:#47665b;padding:5px 12px;border:1px solid #d2e1dc;border-radius:12px;background:#fff;text-decoration:none">자세히 보기 →</a><br><br>🐝 <b>Bee Card</b>: 퀸즈타운 공항 도착 후 터미널 안 Paper Plus에서 1인 1장을 구매하고 충전하세요. 카드 가격은 NZ$5, 최소 충전 금액은 NZ$5입니다.',
   stops:[
-   {t:'move',name:'오클랜드 도착',ko:'',time:'',lat:-37.0082,lng:174.7850,desc:'입국심사·수하물 수령 후, 국제선 터미널 내 Secure Travel에 캐리어 보관.'},
-   {t:'food',name:'Amano',ko:'브리토마트 점심',time:'',lat:-36.8444119,lng:174.770464,desc:'평점 4.6, 브리토마트역 바로 옆. 캐주얼하게 즐기기 좋은 곳.'},
-   {t:'view',name:'Auckland Waterfront',ko:'비아덕트 하버',time:'',lat:-36.842996299999996,lng:174.761586,desc:'항구 따라 산책. 요트·페리 구경하며 여유롭게. 이후 시내 자유 관광(약 4시간 확보).'},
-   {t:'move',name:'공항으로 복귀',ko:'짐 찾기',time:'16:00',lat:-37.0082,lng:174.7850,desc:'Secure Travel에서 짐 찾고 국내선 체크인.'},
-   {t:'move',name:'퀸즈타운으로 이동',ko:'국내선 → 숙소',time:'17:50',lat:-45.0311622,lng:168.6615692,flight:true,desc:'국내선으로 퀸즈타운 이동(약 1시간55분) 후 숙소 체크인.'},
-   {t:'food',name:'저녁 (유동적)',ko:'Sunfire 또는 숙소',time:'',lat:-45.0331584,lng:168.6578846,desc:'착륙 후 시간 여유 되면 Sunfire(마감 10pm), 빠듯하면 숙소에서 간단히 해결.'},
+   {t:'move',name:'오클랜드 도착',ko:'',time:'',lat:-37.0082,lng:174.7850,mapUrl:'https://www.google.com/maps/search/?api=1&query=Auckland%20Airport%20New%20Zealand',desc:'입국심사·수하물 수령 후, 국제선 터미널 내 Secure Travel에 캐리어 보관.'},
+   {t:'food',name:'Amano',ko:'브리토마트 점심',time:'',lat:-36.8444119,lng:174.770464,mapUrl:'https://www.google.com/maps/search/?api=1&query=Amano%20Auckland%20New%20Zealand',desc:'평점 4.6, 브리토마트역 바로 옆. 캐주얼하게 즐기기 좋은 곳.'},
+   {t:'view',name:'Auckland Waterfront',ko:'비아덕트 하버',time:'',lat:-36.8429963,lng:174.761586,mapUrl:'https://www.google.com/maps/search/?api=1&query=Auckland%20Waterfront%20New%20Zealand',desc:'항구 따라 산책. 요트·페리 구경하며 여유롭게. 이후 시내 자유 관광(약 4시간 확보).'},
+   {t:'move',name:'공항으로 복귀',ko:'짐 찾기',time:'16:00',lat:-37.0082,lng:174.7850,mapUrl:'https://www.google.com/maps/search/?api=1&query=Auckland%20Airport%20New%20Zealand',desc:'Secure Travel에서 짐 찾고 국내선 체크인.'},
+   {t:'move',name:'숙소 이동',ko:'Lomond Lodge Motel & Apts',time:'17:50',lat:-45.031525,lng:168.65726,mapUrl:'https://www.google.com/maps/search/?api=1&query=Lomond%20Lodge%20Motel%20%26%20Apartments%20Queenstown%20New%20Zealand',flight:true,desc:'국내선으로 퀸즈타운 이동(약 1시간55분) 후 Lomond Lodge Motel & Apartments 체크인.'},
+   {t:'food',name:'저녁 (유동적)',ko:'Sunfire 또는 숙소',time:'',lat:-45.0331584,lng:168.6578846,mapUrl:'https://www.google.com/maps/search/?api=1&query=Sunfire%20Queenstown%20New%20Zealand',desc:'착륙 후 시간 여유 되면 Sunfire(마감 10pm), 빠듯하면 숙소에서 간단히 해결.'},
  ]},
- {n:2,date:'1/27',title:'밀포드 사운드',en:'Milford Sound',stay:'Lomond Lodge Queenstown',mapAnchor:[167.9,-44.8],flightLeg:true,
+ {n:2,date:'1/27',title:'밀포드 사운드',en:'Milford Sound',stay:'Lomond Lodge Queenstown',stayLat:-45.031525,stayLng:168.65726,mapAnchor:[167.9,-44.8],flightLeg:true,
   stops:[
-   {t:'tour',name:'밀포드 사운드 경비행기 + 크루즈',ko:'',time:'08:00',lat:-44.6717,lng:167.9256,flight:true,desc:'왕복 경관 비행 + 2시간 보트 크루즈. 보통 1~2pm경 퀸즈타운 복귀.'},
-   {t:'food',name:'Fergburger',ko:'점심',time:'',lat:-45.0317349,lng:168.6594775,desc:'평점 4.6, 퀸즈타운 대표 버거집. 대기 있을 수 있음.'},
-   {t:'tour',name:'Kiwi Park',ko:'키위파크',time:'16:15',lat:-45.0283619,lng:168.6565711,desc:'Kiwi Encounter 4:15pm 타임. 키위 하우스는 항상 어둡게 유지돼서 낮 시간에도 관찰 가능.'},
+   {t:'tour',name:'밀포드 사운드 경비행기 + 크루즈',ko:'Crowne Plaza 앞 픽업',time:'06:45',lat:-44.6717,lng:167.9256,mapUrl:'https://maps.app.goo.gl/rHRLwyvCTRnCKxvB6',via:[[-45.03322,168.65691]],extraPins:[{t:'move',name:'밀포드 사운드 투어 픽업',ko:'Crowne Plaza Queenstown 앞',time:'06:45',lat:-45.03322,lng:168.65691,mapUrl:'https://maps.app.goo.gl/TDjimGoouFTAW2hz6',desc:'93 Beach Street, Crowne Plaza Queenstown 앞에서 픽업.'}],mapLinks:[{label:'픽업 지도',url:'https://maps.app.goo.gl/TDjimGoouFTAW2hz6'},{label:'밀포드 지도',url:'https://maps.app.goo.gl/rHRLwyvCTRnCKxvB6'}],flight:true,desc:'06:45 Crowne Plaza Queenstown 앞 픽업. 왕복 경관 비행 + 2시간 보트 크루즈 후 보통 1~2pm경 퀸즈타운 복귀.'},
+   {t:'food',name:'Fergburger',ko:'점심',time:'',lat:-45.0317349,lng:168.6594775,mapUrl:'https://maps.app.goo.gl/t9KFdzFTdgpbg2mh8',desc:'평점 4.6, 퀸즈타운 대표 버거집. 대기 있을 수 있음.'},
+   {t:'tour',name:'Kiwi Park',ko:'키위파크',time:'16:15',lat:-45.0283619,lng:168.6565711,mapUrl:'https://maps.app.goo.gl/6veRCguVVsEwCew1A',desc:'Kiwi Encounter 4:15pm 타임. 키위 하우스는 항상 어둡게 유지돼서 낮 시간에도 관찰 가능.'},
    {t:'food',name:'저녁',ko:'숙소에서',time:'',lat:-45.0311622,lng:168.6615692,desc:'숙소에서 간단히 저녁 해결, 휴식.'},
-   {t:'tour',name:'Onsen Hot Pools',ko:'온센 핫풀',time:'20:30',lat:-44.9836,lng:168.6642,desc:'협곡 전망 프라이빗 온천으로 하루 마무리.'},
+   {t:'tour',name:'Onsen Hot Pools',ko:'온센 핫풀',time:'20:30',lat:-44.9836,lng:168.6642,mapUrl:'https://maps.app.goo.gl/PYiYXvmqDuJAFDF16',desc:'협곡 전망 프라이빗 온천으로 하루 마무리.'},
  ]},
- {n:3,date:'1/28',title:'퀸즈타운 시내',en:'Queenstown town day',stay:'Lomond Lodge Queenstown',mapAnchor:[168.66,-45.03],
+ {n:3,date:'1/28',title:'퀸즈타운 시내',en:'Queenstown town day',stay:'Lomond Lodge Queenstown',stayLat:-45.031525,stayLng:168.65726,mapAnchor:[168.66,-45.03],
   note:'🍽 Bella Cucina는 <b>18:30~19:00 예약</b>을 추천해요 — 늦게 예약하면 식후 Gardens 산책 때 이미 해가 져 있어요.',
   stops:[
-   {t:'tour',name:'Skyline Gondola + Luge',ko:'곤돌라·루지',time:'10:00',lat:-45.0284,lng:168.6579,desc:'밥스피크 곤돌라 + 루지. 보통 3시간 정도 소요.'},
-   {t:'food',name:'Public Italian Kitchen',ko:'점심',time:'',lat:-45.0334266,lng:168.6574899,desc:'평점 4.7, 호수 바로 앞. 낮 시간 호수뷰가 특히 좋음.'},
-   {t:'tour',name:'TSS Earnslaw',ko:'크루즈(식사 없음)',time:'15:00',lat:-45.0335286,lng:168.6581124,desc:'순수 크루즈 옵션, 약 1.5시간. 엔진룸·역사관 구경 가능.'},
+   {t:'tour',name:'Skyline Gondola + Luge',ko:'곤돌라·루지',time:'10:00',lat:-45.0284,lng:168.6579,mapUrl:'https://maps.app.goo.gl/NhRb1wbmRHNVoAsZ9',desc:'밥스피크 곤돌라 + 루지. 보통 3시간 정도 소요.'},
+   {t:'food',name:'Public Italian Kitchen',ko:'점심',time:'',lat:-45.0334266,lng:168.6574899,mapUrl:'https://maps.app.goo.gl/pe2dYPwaAPvSAfsM9',desc:'평점 4.7, 호수 바로 앞. 낮 시간 호수뷰가 특히 좋음.'},
+   {t:'tour',name:'TSS Earnslaw',ko:'크루즈(식사 없음)',time:'15:00',lat:-45.0335286,lng:168.6581124,mapUrl:'https://maps.app.goo.gl/8mGU3XLmN4nBFMFp6',desc:'순수 크루즈 옵션, 약 1.5시간. 엔진룸·역사관 구경 가능.'},
    {t:'food',name:'Bella Cucina',ko:'저녁',time:'18:30',lat:-45.031535,lng:168.658671,desc:'평점 4.7, 수제 파스타 전문. 아늑한 실내 분위기, 예약 필수.'},
-   {t:'view',name:'Queenstown Gardens',ko:'일몰 산책',time:'',lat:-45.0371873,lng:168.6607345,desc:'식후 여유롭게 산책. 일몰(8:30~8:45pm경) 뷰가 하이라이트.'},
+   {t:'view',name:'Queenstown Gardens',ko:'일몰 산책',time:'',lat:-45.0371873,lng:168.6607345,mapUrl:'https://maps.app.goo.gl/iV5AWxWEcgPBcaFc6',desc:'식후 여유롭게 산책. 일몰(8:30~8:45pm경) 뷰가 하이라이트.'},
  ]},
- {n:4,date:'1/29',title:'캠핑카 대여 → 와나카',en:'Pick up campervan · Wanaka',stay:'Tasman Holiday Parks — Wanaka',mapAnchor:[169.0,-44.85],
+ {n:4,date:'1/29',title:'캠핑밴 픽업 → Wānaka',en:'Pick up campervan · Wānaka via SH6',stay:'Tasman Holiday Parks — Wānaka',stayLat:-44.7051425,stayLng:169.1092432,stayMapUrl:'https://maps.app.goo.gl/2rVR7MxeKT8Ezixs6',market:'New World Wānaka · 20 Dunmore Street',marketMapUrl:'https://www.google.com/maps/search/?api=1&query=New%20World%20W%C4%81naka%20New%20Zealand',mapAnchor:[169.0,-44.85],
+  note:'🚐 <b>캠퍼밴 경로</b>: Google Maps에 <b>Provisions of Arrowtown → Kawarau Gorge → Cromwell Heritage Precinct → Jackson Orchards → Tasman Holiday Parks — Wānaka</b> 순서로 경유지를 설정하세요. 경로가 Gibbston·SH6·Cromwell·Luggate를 통과하는지 확인하세요.',
   stops:[
-   {t:'move',name:'캠핑카 대여',ko:'9 Purple Ash Avenue, Frankton',time:'오전',lat:-45.0203561,lng:168.7548191,desc:'오전에 캠핑카 픽업. 주소: 9 Purple Ash Avenue, Frankton, Queenstown 9300. 이후 와나카로 출발.'},
-   {t:'view',name:'Arrowtown',ko:'애로우타운',time:'',lat:-44.9424921,lng:168.8283058,desc:'금광 시대 그대로 보존된 역사 마을. 크라운 레인지 오르기 전 잠깐 들르기 좋음.'},
+   {t:'move',name:'캠핑밴 픽업',ko:'9 Purple Ash Avenue, Frankton',time:'09:00',lat:-45.0203561,lng:168.7548191,mapUrl:'https://maps.app.goo.gl/NXYS7vdabH22MmfR9',desc:'09:00 캠퍼밴 픽업. 주소: 9 Purple Ash Avenue, Frankton, Queenstown 9300. 차량 설명과 점검 시간을 충분히 확보.'},
+   {t:'view',name:'Arrowtown',ko:'애로우타운',time:'',lat:-44.9424921,lng:168.8283058,via:[[-45.0016,168.7677],[-44.9778,168.8074]],desc:'금광 시대의 모습을 간직한 역사 마을. 대형 캠퍼밴은 Ramshaw Lane의 지정 주차 공간을 우선 이용.'},
    {t:'food',name:'Provisions of Arrowtown',ko:'브런치',time:'',lat:-44.9389629,lng:168.8346428,desc:'평점 4.5, 정원 좌석 있는 브런치 카페. 브리스킷·버터밀크 와플 인기.'},
-   {t:'view',name:'Crown Range Summit',ko:'크라운 레인지',time:'',lat:-44.9924798,lng:168.9389039,desc:'NZ에서 가장 아름다운 드라이브. 전망대 사진 필수.'},
-   {t:'food',name:'Cardrona Hotel',ko:'카드로나 호텔',time:'',lat:-44.8814833,lng:169.0036,desc:'엽서에 자주 등장하는 역사적 건물. 점심 좋음.'},
-   {t:'food',name:'Rippon',ko:'리폰 와이너리',time:'',lat:-44.6954936,lng:169.1055053,desc:'호수 전망 압권. 예약 권장.'},
-   {t:'view',name:'That Wanaka Tree',ko:'와나카 트리',time:'',lat:-44.6983476,lng:169.1175501,desc:'와나카의 상징. 해질녘이 가장 아름다움.'},
+   {t:'move',name:'Kawarau Gorge · SH6 이동',ko:'Gibbston 경유',time:'',lat:-45.0868,lng:169.1702,mapUrl:'https://maps.app.goo.gl/Q8a23rgKNaW2TreW6',via:[[-44.9605,168.8428],[-44.9872,168.8647],[-45.0085,168.8957],[-45.0338,168.9828],[-45.0535,169.0735]],desc:'SH6를 따라 Gibbston과 Kawarau Gorge를 지나 Cromwell로 이동. 굽은 구간에서는 충분히 감속.'},
+   {t:'view',name:'Cromwell Heritage Precinct',ko:'올드 크롬웰',time:'',lat:-45.0417,lng:169.1964,via:[[-45.0463,169.1851]],desc:'Lake Dunstan 가장자리에 보존·이전된 골드러시 시대 거리. 캠퍼밴은 현장 표지와 주차 구획을 확인.'},
+   {t:'food',name:'Jackson Orchards Fruit Stall',ko:'크롬웰 여름 과일 노점',time:'',lat:-45.0247,lng:169.2076,via:[[-45.0371,169.2007]],desc:'SH6 북쪽 이동 동선의 과수원 노점. 여름 체리·살구·복숭아 등 제철 과일과 리얼 프루트 아이스크림.'},
+   {t:'move',name:'SH6로 Wānaka 이동',ko:'Luggate 경유',time:'',lat:-44.7487,lng:169.2755,via:[[-44.9472,169.2325],[-44.8528,169.2797]],desc:'Cromwell에서 SH6를 유지해 Luggate를 지나 Wānaka로 이동.'},
+   {t:'move',name:'Tasman Holiday Parks — Wānaka 체크인',ko:'캠핑장',time:'14:00 이후',lat:-44.7051425,lng:169.1092432,mapUrl:'https://maps.app.goo.gl/2rVR7MxeKT8Ezixs6',via:[[-44.7057,169.1324]],desc:'263 Studholme Road. 공식 체크인은 오후 2시부터이며, 사이트 배정과 캠퍼밴 정리를 먼저 마침.'},
+   {t:'food',name:'Rippon',ko:'리폰 와이너리 · 선택 일정',time:'',lat:-44.6954936,lng:169.1055053,mapUrl:'https://maps.app.goo.gl/QWyEpuy1aTVwna1b8',desc:'운전자는 와인 시음을 피하기.'},
+   {t:'view',name:'That Wānaka Tree',ko:'와나카 트리 · 일몰',time:'일몰',lat:-44.6983476,lng:169.1175501,desc:'와나카의 상징. 하루 마지막 일정으로 해질녘 풍경 감상.'},
  ]},
- {n:5,date:'1/30',title:'마운트쿡',en:'Aoraki / Mount Cook',stay:'Glentanner Park Centre',mapAnchor:[170.0,-43.9],
+ {n:5,date:'1/30',title:'마운트쿡',en:'Aoraki / Mount Cook',stay:'Glentanner Park Centre',stayLat:-43.911945,stayLng:170.1215955,mapAnchor:[170.0,-43.9],
   stops:[
    {t:'view',name:'Lindis Pass Viewpoint',ko:'린디스 패스',time:'',lat:-44.5879997,lng:169.6453056,desc:'남섬에서 가장 유명한 고갯길.'},
    {t:'view',name:'Clay Cliffs',ko:'오마라마 클레이 클리프',time:'',lat:-44.4889573,lng:169.8670016,desc:'거대한 흙기둥 절경. 비포장 우회.'},
-   {t:'view',name:'Lake Pukaki',ko:'푸카키 호수',time:'',lat:-44.192,lng:170.138,desc:'에메랄드빛 빙하호. 여행 하이라이트.'},
    {t:'view',name:"Peter's Lookout",ko:'피터스 룩아웃',time:'',lat:-44.0890299,lng:170.1357847,desc:'푸카키 + 마운트쿡 설산. 남섬 최고 전망.'},
    {t:'tour',name:'Hooker Valley Track',ko:'후커밸리 트랙',time:'',lat:-43.7181257,lng:170.0939684,desc:'왕복 10km·3~4h 평탄. 오후 2시 전 출발 권장.'},
-   {t:'view',name:'Tasman Glacier Viewpoint',ko:'타즈먼 빙하 전망',time:'',lat:-43.6979863,lng:170.1629481,desc:'타즈먼 빙하호 전망대.'},
-   {t:'food',name:'The Hermitage Hotel',ko:'허미티지 호텔',time:'',lat:-43.7326765,lng:170.0929023,desc:'카페·레스토랑·전망 즐기기 좋음.'},
+   {t:'food',name:'Alpine Restaurant',ko:'허미티지 호텔 저녁 뷔페',time:'19:30',lat:-43.7326765,lng:170.0929023,desc:'19:30 예약 완료. 후커밸리 트레킹을 마친 뒤 저녁 식사.'},
  ]},
- {n:6,date:'1/31',title:'테카포',en:'Lake Tekapo',stay:'Lakes Edge Holiday Park',mapAnchor:[170.3,-43.9],
-  note:'⛑ <b>타스만 빙하 헬기 하이킹</b>은 테카포로 이동하기 <b>전, 마운트쿡(글렌태너·마운트쿡 공항)에서 출발</b>합니다. 오전 9:00 타임을 먼저 마치고 → 테카포로 이동하세요.',
+ {n:6,date:'1/31',title:'테카포',en:'Lake Tekapo',stay:'Lakes Edge Holiday Park',stayLat:-44.0008413,stayLng:170.4646611,market:'Four Square Mackenzie · 27 Market Place, Twizel',marketMapUrl:'https://www.google.com/maps/search/?api=1&query=Four%20Square%20Mackenzie%20Twizel%20New%20Zealand',mapAnchor:[170.3,-43.9],
+  note:'⛑ <b>타스만 빙하 헬기 하이킹</b>: 오전 9:00 출발이며, <b>08:30까지 Mount Cook Airport에 도착해 체크인</b>하세요. 투어를 마친 뒤 테카포로 이동합니다.',
   stops:[
-   {t:'tour',name:'타스만 빙하 헬기 하이킹',ko:'마운트쿡 출발',time:'오전 9:00',lat:-43.911945,lng:170.1215955,desc:'테카포 이동 전 오전에! 빙하 착륙 + 하이킹.'},
+   {t:'tour',name:'타스만 빙하 헬기 하이킹',ko:'Mount Cook Airport 체크인',time:'08:30 도착',lat:-43.764999,lng:170.132996,mapUrl:'https://www.google.com/maps/search/?api=1&query=Mount%20Cook%20Airport%20New%20Zealand',desc:'08:30까지 Mount Cook Airport 도착·체크인. 09:00 출발, 빙하 착륙과 가이드 하이킹.'},
    {t:'food',name:'High Country Salmon',ko:'하이컨트리 새먼',time:'',lat:-44.2910697,lng:170.084506,desc:'이동 중 점심. 연어 사시미·차우더 유명.'},
    {t:'view',name:'Church of the Good Shepherd',ko:'선한 목자의 교회',time:'',lat:-44.0033638,lng:170.4824622,desc:'테카포 상징. 해질 무렵 특히 예쁨.'},
    {t:'view',name:'Mount John Observatory',ko:'마운트 존 천문대',time:'',lat:-43.9852108,lng:170.4641324,desc:'360° 전망 + 다크스카이 별보기.'},
  ]},
- {n:7,date:'2/1',title:'크라이스트처치',en:'To Christchurch',stay:'Spencer Beach TOP 10 Holiday Park',mapAnchor:[171.5,-43.6],routeVia:[0,1,2],
+ {n:7,date:'2/1',title:'크라이스트처치',en:'To Christchurch',stay:'Spencer Beach TOP 10 Holiday Park',stayLat:-43.4304839,stayLng:172.7049923,mapAnchor:[171.5,-43.6],routeVia:[0,1,2],
   stops:[
    {t:'view',name:'Burkes Pass',ko:'버크스 패스',time:'',lat:-44.0889954,lng:170.6532063,desc:'앤티크 감성 작은 마을.'},
    {t:'food',name:'Fairlie Bakehouse',ko:'페얼리 베이크하우스',time:'',lat:-44.098619,lng:170.8294778,desc:'NZ 최고로 꼽히는 미트파이.'},
@@ -225,7 +246,7 @@ const DAYS=[
    {t:'food',name:'Riverside Market',ko:'리버사이드 마켓',time:'',lat:-43.5338417,lng:172.6339121,desc:'시내 대형 푸드마켓. 점저 가볍게.'},
    {t:'view',name:'Botanic Gardens',ko:'식물원 + 펀팅',time:'',lat:-43.5306989,lng:172.6232211,desc:'시내 대형 정원 + 에이번강 펀팅.'},
  ]},
- {n:8,date:'2/2',title:'카이코우라',en:'To Kaikōura',stay:'Sudima Kaikōura (2박)',mapAnchor:[173.2,-42.7],routeVia:[0,1,2],
+ {n:8,date:'2/2',title:'카이코우라',en:'To Kaikōura',stay:'Sudima Kaikōura (2박)',stayLat:-42.409288,stayLng:173.685995,mapAnchor:[173.2,-42.7],routeVia:[0,1,2],
   note:'🚐 이 날 <b>캠핑카 반납 → 일반차 렌트</b>로 전환됩니다.',
   stops:[
    {t:'food',name:'Waipara Valley',ko:'와이파라 밸리',time:'',lat:-43.042359,lng:172.7899218,desc:'점심 + 와인. 북쪽 와인산지.'},
@@ -233,12 +254,12 @@ const DAYS=[
    {t:'view',name:'Point Kean Viewpoint',ko:'포인트 킨 (물개)',time:'',lat:-42.4235335,lng:173.7162471,desc:'반도 워크웨이. 야생 물개 서식지.'},
    {t:'tour',name:'선셋 카약',ko:'18 Beach Road',time:'해질녘',lat:-42.3977917,lng:173.6804021,desc:'해질녘 야생동물 카약. ※2월 일몰 20시경. 출발지: 18 Beach Road, Kaikōura'},
  ]},
- {n:9,date:'2/3',title:'돌고래 스윔',en:'Dolphin swim',stay:'Sudima Kaikōura',mapAnchor:[173.68,-42.41],
+ {n:9,date:'2/3',title:'돌고래 스윔',en:'Dolphin swim',stay:'Sudima Kaikōura',stayLat:-42.409288,stayLng:173.685995,mapAnchor:[173.68,-42.41],
   stops:[
    {t:'tour',name:'돌고래 스윔',ko:'Dolphin Encounter',time:'오전 8:30',lat:-42.4103,lng:173.6797,desc:'더스키 돌고래와 스노클링. 총 3.5h.'},
    {t:'food',name:'크레이피시 (바닷가재)',ko:'카이코우라 명물',time:'오후',lat:-42.4258,lng:173.6903,desc:'카이코우라 지명의 유래가 된 크레이피시(랍스터). Nins Bin·Kaikoura Seafood BBQ 등에서.'},
  ]},
- {n:10,date:'2/4',title:'고래관찰 → 오클랜드',en:'Whale watch · fly to Auckland',stay:'Pullman Auckland',leg:true,mapAnchor:[173.4,-42.8],
+ {n:10,date:'2/4',title:'고래관찰 → 오클랜드',en:'Whale watch · fly to Auckland',stay:'Pullman Auckland',stayLat:-36.848078,stayLng:174.770527,leg:true,mapAnchor:[173.4,-42.8],
   note:'투어 → 크라이스트처치로 이동 → <b>렌터카 반납</b> → 국내선으로 <b>오클랜드 이동</b> (Pullman Auckland 1박).',
   stops:[
    {t:'tour',name:'향유고래 관찰',ko:'Whale Watch Kaikoura',time:'오전',lat:-42.4088,lng:173.7010,desc:'연중 상주 향유고래. 오전 타임(파도 잔잔).'},
@@ -283,7 +304,11 @@ function arcPoints(p0,p1,bend,steps){
 // - 실제 핀 좌표를 그대로 쓰므로 선의 끝이 항상 핀과 정확히 연결됨
 const chain=[];
 DAYS.forEach((d,di)=>{
-  d.stops.forEach(s=>{ if(s.nopin||s.nomap) return; chain.push({di,d,s}); });
+  d.stops.forEach(s=>{
+    if(s.nopin||s.nomap) return;
+    (s.via||[]).forEach(([lat,lng])=>chain.push({di,d,s:{lat,lng,routeOnly:true}}));
+    chain.push({di,d,s});
+  });
 });
 const routeLatLngs=chain.map(o=>[o.s.lat,o.s.lng]);
 const segmentLayers={};
@@ -291,6 +316,7 @@ function segGroup(di){ if(!segmentLayers[di]) segmentLayers[di]=L.layerGroup(); 
 
 for(let i=1;i<chain.length;i++){
   const a=chain[i-1], b=chain[i];
+  if(a.di!==b.di) continue;
   const p0=[a.s.lat,a.s.lng], p1=[b.s.lat,b.s.lng];
   const aFlight=!!a.s.flight, bFlight=!!b.s.flight;
   const isFlight=aFlight||bFlight;
@@ -299,12 +325,12 @@ for(let i=1;i<chain.length;i++){
   if(isFlight){
     const arc=arcPoints(p0,p1,0.22);
     L.polyline(arc,{color:'#fff',weight:5,opacity:0.6,lineCap:'round'}).addTo(grp);
-    L.polyline(arc,{color:'#3b6b7a',weight:2.4,opacity:0.9,dashArray:'2 9',lineCap:'round'}).addTo(grp);
+    L.polyline(arc,{color:'#56a9ad',weight:2.4,opacity:0.9,dashArray:'2 9',lineCap:'round'}).addTo(grp);
     const mid=arc[Math.floor(arc.length/2)];
     L.marker(mid,{icon:L.divIcon({className:'',html:'<div style="font-size:15px;transform:translate(-50%,-50%)">✈</div>',iconSize:[0,0]}),interactive:false}).addTo(grp);
   }else{
     L.polyline([p0,p1],{color:'#fff',weight:5,opacity:0.55}).addTo(grp);
-    L.polyline([p0,p1],{color:'#c8873f',weight:2.6,opacity:0.9,dashArray:'7 8'}).addTo(grp);
+    L.polyline([p0,p1],{color:'#e59a68',weight:2.6,opacity:0.9,dashArray:'7 8'}).addTo(grp);
   }
 }
 
@@ -318,15 +344,42 @@ function pinIcon(color,num){
     iconSize:[15,15],iconAnchor:[7.5,7.5]
   });
 }
+const stayIcon=L.divIcon({
+  className:'',
+  html:'<div style="width:27px;height:27px;border-radius:9px 9px 9px 2px;background:#17324d;border:2px solid #fff;box-shadow:0 2px 7px rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;font-size:15px">🛏️</div>',
+  iconSize:[31,31],iconAnchor:[15,28],popupAnchor:[0,-27]
+});
+function stayPopupHTML(day){
+  return `
+    <div class="pin-popup-cat" style="color:#17324d">숙소</div>
+    <div class="pin-popup-name">${escapeHTML(day.stay)}</div>
+    <a class="pin-popup-link" href="${escapeHTML(day.stayMapUrl||g(day.stay,''))}" target="_blank" rel="noopener">Google Maps ↗</a>`;
+}
+function pinPopupHTML(st,color,day){
+  return `
+    <div class="pin-popup-cat" style="color:${color}">${escapeHTML(TAGKO[st.t]||'이동')}</div>
+    <div class="pin-popup-name">${st.time?`<span class="pin-popup-time">${escapeHTML(st.time)}</span>`:''}${escapeHTML(st.name)}${st.ko?` · ${escapeHTML(st.ko)}`:''}</div>
+    ${st.desc?`<div class="pin-popup-desc">${escapeHTML(st.desc)}</div>`:''}
+    <a class="pin-popup-link" href="${escapeHTML(st.mapUrl||placeMapURL(st,day))}" target="_blank" rel="noopener">Google Maps ↗</a>`;
+}
 const dayLayers=DAYS.map((d)=>{
   const grp=L.layerGroup();
   let order=0;
   d.stops.forEach(st=>{
     if(st.nopin||st.nomap) return;
     order++;
-    const col=C[st.t]||'#5a8f5a';
-    L.marker([st.lat,st.lng],{icon:pinIcon(col,order)}).addTo(grp);
+    const col=C[st.t]||'#527565';
+    L.marker([st.lat,st.lng],{icon:pinIcon(col,order)}).bindPopup(pinPopupHTML(st,col,d),{maxWidth:260}).addTo(grp);
+    (st.extraPins||[]).forEach(pin=>{
+      const pinCol=C[pin.t||st.t]||col;
+      L.marker([pin.lat,pin.lng],{icon:pinIcon(pinCol,order)}).bindPopup(pinPopupHTML(pin,pinCol,d),{maxWidth:260}).addTo(grp);
+    });
   });
+  if(Number.isFinite(d.stayLat)&&Number.isFinite(d.stayLng)){
+    L.marker([d.stayLat,d.stayLng],{icon:stayIcon,zIndexOffset:1000})
+      .bindPopup(stayPopupHTML(d),{maxWidth:260})
+      .addTo(grp);
+  }
   return grp;
 });
 let curLayer=null;
@@ -356,6 +409,7 @@ function fitDayToSafeArea(di){
   const d=DAYS[di]; if(!d) return;
   const latlngs=[];
   d.stops.forEach(st=>{ if(st.nopin||st.nomap) return; latlngs.push([st.lat,st.lng]); });
+  if(Number.isFinite(d.stayLat)&&Number.isFinite(d.stayLng)) latlngs.push([d.stayLat,d.stayLng]);
   const bounds=latlngs.length?L.latLngBounds(latlngs):L.latLngBounds(routeLatLngs);
   // 시트가 가리는 높이를 하단 패딩에 반영하되, 지도 높이의 42%로 상한을 둬서
   // 지점이 서로 가까운 날에도 지도가 과도하게 축소되지 않게 함
@@ -385,22 +439,23 @@ DAYS.forEach((d,i)=>{
       <div class="card-date">${d.date}</div>
       <div class="card-title">${d.title}</div>
       <div class="card-en">${d.en}</div>
-      ${d.stay?`<a class="card-stay" href="${g(d.stay,'')}" target="_blank" rel="noopener"><span class="stay-name">${d.stay}</span><span class="stay-go">지도 ↗</span></a>`:''}
+      ${d.stay?`<a class="card-stay" href="${d.stayMapUrl||g(d.stay,'')}" target="_blank" rel="noopener"><span class="stay-name">${d.stay}</span><span class="stay-go">지도 ↗</span></a>`:''}
+      ${d.market?`<a class="card-stay card-market" href="${d.marketMapUrl||g(d.market,'')}" target="_blank" rel="noopener"><span class="stay-name">${d.market}</span><span class="stay-go">지도 ↗</span></a>`:''}
     </div>
     ${d.note?`<div class="note">${d.note}</div>`:''}
     <div class="stoplist">
       ${d.stops.map((s)=>{
         const num = s.nopin ? '·' : (++order);
-        const mapLink = s.nomap ? '' :
-          (s.name.includes('캠핑카 대여')
-            ? `<a class="stop-map" href="${gLatLng(s.lat,s.lng,'Campervan Pickup - 9 Purple Ash Avenue')}" target="_blank" rel="noopener">지도 ↗</a>`
-            : `<a class="stop-map" href="${g(s.name,s.ko)}" target="_blank" rel="noopener">지도 ↗</a>`);
+        const links=s.mapLinks||[{label:'지도',url:s.mapUrl||placeMapURL(s,d)}];
+        const mapLink=s.nomap?'':`<span class="stop-maps">${links.map(link=>
+          `<a class="stop-map" href="${link.url}" target="_blank" rel="noopener">${link.label} ↗</a>`
+        ).join('')}</span>`;
         return `
        <div class="stop">
-         <span class="stop-num" style="background:${C[s.t]||'#5a8f5a'}">${num}</span>
+         <span class="stop-num" style="background:${C[s.t]||'#527565'}">${num}</span>
          <div class="stop-body">
            <div class="stop-top">
-             <span class="stop-cat" style="color:${C[s.t]||'#5a8f5a'}">${TAGKO[s.t]||'이동'}</span>
+             <span class="stop-cat" style="color:${C[s.t]||'#527565'}">${TAGKO[s.t]||'이동'}</span>
              ${mapLink}
            </div>
            <div class="stop-name">${s.time?`<span class="stop-time">${s.time}</span>`:''}${s.name}${s.ko?` <span class="ko">${s.ko}</span>`:''}</div>
@@ -441,22 +496,44 @@ prevB.onclick=()=>go(cur-1);
 nextB.onclick=()=>go(cur+1);
 
 const vp=document.getElementById('viewport');
-let sx=0,sy=0,sw=false,dec=false,hz=false;
-vp.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY;sw=true;dec=false;hz=false;},{passive:true});
-vp.addEventListener('touchmove',e=>{if(!sw)return;const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;if(!dec&&(Math.abs(dx)>8||Math.abs(dy)>8)){dec=true;hz=Math.abs(dx)>Math.abs(dy);}},{passive:true});
+let sx=0,sy=0,sw=false,dec=false,hz=false,headerSheetGesture=false,headerSheetChanged=false;
+vp.addEventListener('touchstart',e=>{
+  sx=e.touches[0].clientX;
+  sy=e.touches[0].clientY;
+  sw=true;
+  dec=false;
+  hz=false;
+  headerSheetGesture=!!e.target.closest('.card-head');
+  headerSheetChanged=false;
+},{passive:true});
+vp.addEventListener('touchmove',e=>{
+  if(!sw) return;
+  const dx=e.touches[0].clientX-sx,dy=e.touches[0].clientY-sy;
+  if(!dec&&(Math.abs(dx)>8||Math.abs(dy)>8)){
+    dec=true;
+    hz=Math.abs(dx)>Math.abs(dy);
+  }
+  if(dec&&!hz&&headerSheetGesture&&!headerSheetChanged&&Math.abs(dy)>16){
+    applyDetent(dy<0?'full':'half');
+    headerSheetChanged=true;
+  }
+},{passive:true});
 vp.addEventListener('touchend',e=>{if(!sw)return;sw=false;const dx=e.changedTouches[0].clientX-sx;if(hz&&Math.abs(dx)>50)go(dx<0?cur+1:cur-1);},{passive:true});
+vp.addEventListener('wheel',e=>{
+  if(!e.target.closest('.card-head')||Math.abs(e.deltaY)<4) return;
+  applyDetent(e.deltaY>0?'full':'half');
+},{passive:true});
 window.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
 
 /* ===== iOS 스타일 detent 바텀시트 ===== */
 const appEl=document.getElementById('app');
 const sheetEl=document.getElementById('sheet');
 const handleEl=document.getElementById('sheetHandle');
-const PEEK_PX=96;          // 핸들 + 날짜/제목 살짝 보이는 높이
 const FULL_RATIO=0.92;     // 전체 높이 대비 최대(full) 시트 비율
 const HALF_RATIO=0.56;     // 전체 높이 대비 중간(half) 시트 비율
 
 let sheetFullH=0;                 // .sheet 자체의 고정 높이(px)
-let detentY={full:0,half:0,peek:0}; // 각 detent에 해당하는 translateY(px)
+let detentY={full:0,half:0};      // 각 detent에 해당하는 translateY(px)
 let curDetent='half';
 
 function computeSheetGeometry(){
@@ -466,7 +543,6 @@ function computeSheetGeometry(){
   const halfH=appH*HALF_RATIO;
   detentY.full=0;
   detentY.half=Math.max(0,sheetFullH-halfH);
-  detentY.peek=Math.max(0,sheetFullH-PEEK_PX);
 }
 function applyDetent(name,animate=true){
   curDetent=name;
@@ -476,7 +552,7 @@ function applyDetent(name,animate=true){
   fitDayToSafeArea(cur);
 }
 function nearestDetent(y){
-  const order=['full','half','peek'];
+  const order=['full','half'];
   let best=order[0],bd=Infinity;
   order.forEach(k=>{const d=Math.abs(detentY[k]-y);if(d<bd){bd=d;best=k;}});
   return best;
@@ -497,7 +573,7 @@ function sheetPointerMove(clientY){
   if(!dragging) return;
   const dy=clientY-dragStartY;
   let y=dragStartTranslate+dy;
-  y=Math.max(0, Math.min(detentY.peek, y));
+  y=Math.max(0, Math.min(detentY.half, y));
   sheetEl.style.transform=`translateY(${y}px)`;
 }
 function sheetPointerUp(clientY){
@@ -506,9 +582,8 @@ function sheetPointerUp(clientY){
   sheetEl.classList.remove('dragging');
   const dy=clientY-dragStartY;
   if(Math.abs(dy)<6){
-    // 탭 → peek/half/full 순환
-    const cycle={peek:'half',half:'full',full:'peek'};
-    applyDetent(cycle[curDetent]);
+    // 탭 → 중간 높이와 전체 확장만 전환
+    applyDetent(curDetent==='full'?'half':'full');
   }else{
     const currentY=dragStartTranslate+dy;
     applyDetent(nearestDetent(currentY));
